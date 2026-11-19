@@ -1,5 +1,34 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-19 · The plugin's own transport gets a decision from both hosts
+
+api.typesafe.ai and openrouter.ai/api · branch `claude/own-transport-d96ec0` at `f631cf1` · hosts
+
+**Question.** Does `route`, sending through the plugin's own transport with no TypeSafe SDK, get a decision from each scoring host?
+
+**Verdict.** Each host answers one request that carries the four headers the plugin sets, and `route` returns a decision with both levels, a model name and integer token counts.
+
+**Command**
+
+```sh
+# g4.mjs is a one-off script that is not in the repository. For each provider alone it calls
+# route from src/core/compose.ts of the branch, run from source under Node, with the parts
+# tier and work, the role "coder", the description "Fix it", the task "Fix the bug.", the
+# attempts of plan for that provider, Node's built-in fetch and a signal that aborts at the
+# routing limit. It prints the URL and the names of the headers that route handed to the fetch.
+node g4.mjs <checkout of the branch>
+```
+
+**Observed**
+
+```text
+typesafe request https://api.typesafe.ai/v1/systemone headers=Accept,Authorization,Content-Type,User-Agent user-agent=model-router/dev (+https://github.com/Akurganow/model-router)
+typesafe G4 pass tier=2 work=1 model=jev-1.14.0 input_tokens=623 output_tokens=30 requests=1
+openrouter request https://openrouter.ai/api/v1/systemone headers=Accept,Authorization,Content-Type,User-Agent user-agent=model-router/dev (+https://github.com/Akurganow/model-router)
+openrouter G4 pass tier=2 work=1 model=typesafe/jev-1.14-20261014 input_tokens=623 output_tokens=30 requests=1
+g4: pass
+```
+
 ## 2026-11-19 · Both hosts accept the scoring request sent without the SDK
 
 api.typesafe.ai and openrouter.ai/api · plugin 0.23.0 · hosts
