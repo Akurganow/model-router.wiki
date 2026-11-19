@@ -302,7 +302,6 @@ Read at OpenClaw 2026.10.10, commit `d48be80a6379`; documentation read on 2026-1
 - No run has installed the package from the registry through `npm:`, so the `npm:` install command rests on documentation.
   CI installs the packed tarball through `npm-pack:`, and the probes loaded the plugin through `plugins.load.paths`.
 - The `package` job's log holds the check's verdict, not the JSON of the `inspect --runtime` report.
-- No run has checked the config write through `api.runtime.config.mutateConfigFile`, which the plugin's commands use.
 - No run settled which of the two update pages is right.
 - No source read lists every path that starts an agent session without the tool that the hook runs on.
 - No run covers a sandboxed child with a CLI-backend model, or an `outputSchema` spawn on a model without tools; the sandbox rule for CLI backends and the collector child's need for tools rest on documentation.

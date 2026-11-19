@@ -104,7 +104,7 @@ Read at Hermes v0.23.0 (commit `2bd378ed1b8d`) on 2026-11-06.
 - The main agent's turn is not routed through the provider; only `delegate_task` tasks are, and internal callers that pass their own credentials bypass the backend.
   Documentation: [Delegation provider plugins](https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin)
   Source: [`delegate_tool.py` L507–L518](https://github.com/NousResearch/hermes-agent/blob/2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19/tools/delegate_tool.py#L507-L518)
-- `label` is short text shown with the child's progress and result, and every result entry of a task routed by a non-default backend carries `route`.
+- `label` is short text shown with the child's progress and result, and every result entry of a task routed by a non-default backend carries `route`, with the backend and what the child runs on, and `label` when the route sets one.
   Documentation: [Delegation provider plugins, Result route](https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin#result-route)
   Source: [`delegation_provider.py` L29](https://github.com/NousResearch/hermes-agent/blob/2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19/agent/delegation_provider.py#L29)
 - A delegated task takes the routed model and effort, each task of a call its own, in process and under `plugins.isolation: host`.
