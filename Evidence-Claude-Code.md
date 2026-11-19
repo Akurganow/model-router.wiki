@@ -1,19 +1,12 @@
 Evidence for the facts about Claude Code that the repository states in [docs/clients.md](https://github.com/Akurganow/model-router/blob/main/docs/clients.md). A heading here matches a heading there.
 
-## Claude Code project skills and configuration
-
-Read in the documentation on 2026-11-19.
-
-- Project skills load from `.claude/skills/` in the start folder and in each parent up to the repository root.
-  Documentation: [Extend Claude with skills](https://code.claude.com/docs/en/skills)
-- `CLAUDE_CONFIG_DIR` replaces the configuration folder.
-  Documentation: [Environment variables](https://code.claude.com/docs/en/env-vars)
-- `--debug-file <path>` writes the debug log to that path, and where the log is without it.
-  Documentation: [CLI reference, CLI flags](https://code.claude.com/docs/en/cli-reference), [Environment variables](https://code.claude.com/docs/en/env-vars)
-
 ## Claude Code
 
 Read in the documentation on 2026-11-05, except the pages of Subagent events, read on 2026-11-11.
+
+- How the runs were set up.
+  Every run used the plugin of this repository, `plugins/model-router`, from a checkout, through a non-interactive command of the `claude` CLI.
+  The command, the release, the date and the platform of each run are on its `Seen:` line.
 
 ## Manifest
 
@@ -21,25 +14,25 @@ Read in the documentation on 2026-11-05.
 
 - The manifest file and the plugin root layout.
   Documentation: [Plugin manifest reference, Manifest file](https://code.claude.com/docs/en/plugins/manifest-reference#manifest-file)
-- An unrecognized top-level field is stripped and the plugin loads.
+- An unrecognized top-level field is stripped, the plugin loads, and `claude plugin validate` reports the field as a warning.
   Documentation: [Plugin manifest reference, Unrecognized fields](https://code.claude.com/docs/en/plugins/manifest-reference#unrecognized-fields)
 - An unknown key inside a `userConfig` option is an error.
   Documentation: [Plugin manifest reference, Unrecognized fields](https://code.claude.com/docs/en/plugins/manifest-reference#unrecognized-fields)
 - The required and accepted fields of a `userConfig` option.
   Documentation: [Plugin manifest reference, User configuration](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration)
-- `options` limits a string option, and the release that needs it.
+- `options` limits a `string` option that is neither `multiple` nor `sensitive`, `/config` shows a picker, `default` is one of the listed values, and the release before which a plugin that declares `options` cannot load.
   Documentation: [Plugin manifest reference, Limit a field to fixed options](https://code.claude.com/docs/en/plugins/manifest-reference#limit-a-field-to-fixed-options)
-- Where option values are saved.
+- Non-sensitive values are saved under `pluginConfigs` in `settings.json`, and `sensitive` values in the platform's secure credential store.
   Documentation: [Plugin manifest reference, Where values are stored](https://code.claude.com/docs/en/plugins/manifest-reference#where-values-are-stored)
-- `/config` shows a row for each option, except two kinds.
+- `/config` shows a row for each option, except `sensitive` options and `multiple` lists.
   Documentation: [Plugin manifest reference, User configuration](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration)
-- `commands` takes an object map.
+- `commands` takes an object map from a command name to `source` or `content`, each value sets exactly one of the two, `description` and `argumentHint` are optional, and the key becomes the command name after the plugin prefix.
   Documentation: [Plugin manifest reference, commands](https://code.claude.com/docs/en/plugins/manifest-reference#commands)
-- `skills` takes a path or an array of paths.
+- `skills` takes a path or an array of directory paths, `"."` names the plugin root, the listed directories add to the default `skills/` scan, and the release that `"."` needs.
   Documentation: [Plugin manifest reference, Path rules](https://code.claude.com/docs/en/plugins/manifest-reference#path-rules)
-- Every component path starts with `./` and resolves inside the plugin root.
+- Every component path starts with `./`, exists, and resolves inside the plugin root.
   Documentation: [Plugin manifest reference, Path rules](https://code.claude.com/docs/en/plugins/manifest-reference#path-rules)
-- The directory reads the listing fields from `plugin.json` only.
+- Anthropic's directory reads `privacyPolicyUrl` and four other listing fields from `plugin.json` only, and `claude plugin validate` reports each one as an unknown field in a catalogue entry.
   Documentation: [Plugin manifest reference, Directory listing fields](https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields)
 
 ## Catalogue
@@ -48,107 +41,117 @@ Read in the documentation on 2026-11-05.
 
 - The catalogue file and how relative sources resolve.
   Documentation: [Marketplace reference, Marketplace file](https://code.claude.com/docs/en/plugins/marketplace-reference#marketplace-file)
-- The required catalogue fields and the missing-`description` warning.
+- The catalogue requires `name`, `owner` (with `owner.name`) and `plugins`, and a missing `description` raises a warning.
   Documentation: [Marketplace reference, Top-level fields](https://code.claude.com/docs/en/plugins/marketplace-reference#top-level-fields), [Validation messages](https://code.claude.com/docs/en/plugins/marketplace-reference#validation-messages)
 - Each entry requires `name` and `source`.
   Documentation: [Marketplace reference, Plugin entries](https://code.claude.com/docs/en/plugins/marketplace-reference#plugin-entries)
 - A relative `source` starts with `./`, and the failures of other forms.
   Documentation: [Marketplace reference, Relative path plugin source](https://code.claude.com/docs/en/plugins/marketplace-reference#relative-path-plugin-source), [Validation messages](https://code.claude.com/docs/en/plugins/marketplace-reference#validation-messages)
-- An unknown top-level or entry key is ignored and validation warns.
+- An unknown top-level or entry key is ignored and `claude plugin validate` warns.
   Documentation: [Marketplace reference, Marketplace file](https://code.claude.com/docs/en/plugins/marketplace-reference#marketplace-file)
-- The characters of marketplace and plugin names.
+- The characters of marketplace and plugin names, and the `<plugin>@<marketplace>` form users type.
   Documentation: [Marketplace reference, Top-level fields](https://code.claude.com/docs/en/plugins/marketplace-reference#top-level-fields)
-- `plugin.json` wins over the entry for `version`.
+- `plugin.json` wins over the entry for `version`, `claude plugin validate` warns, and the hosting page tells owners to set `version` in one place.
   Documentation: [Marketplace reference, Plugin entries](https://code.claude.com/docs/en/plugins/marketplace-reference#plugin-entries), [Host and maintain a marketplace, Release a new version](https://code.claude.com/docs/en/plugins/host-marketplace#release-a-new-version)
 
 ## Install and update
 
 Read in the documentation on 2026-11-05.
 
-- `claude plugin marketplace add` and `claude plugin install`.
+- `claude plugin marketplace add <source>` accepts `owner/repo` and a path to a local directory, and `claude plugin install <plugin>@<marketplace>` installs from a marketplace already added.
   Documentation: [Plugin commands reference, plugin marketplace add](https://code.claude.com/docs/en/plugins/cli-reference#plugin-marketplace-add), [Install and manage plugins, Add a marketplace](https://code.claude.com/docs/en/plugins/install#add-a-marketplace)
-- `claude plugin install <plugin> --marketplace <source>`, and the releases that need each form.
+  Seen: Claude Code 2.1.308, 2026-10-24, `claude plugin marketplace add <checkout>`, then `claude plugin install model-router@model-router`. Adding the checkout's path printed `Successfully added marketplace: model-router (declared in user settings)`, and the install printed `Successfully installed plugin: model-router@model-router (scope: user)`.
+- `claude plugin install <plugin> --marketplace <source>` adds the marketplace first and then installs, the plugin name goes by itself, and the releases that need the shell form and the `/plugin install` form.
   Documentation: [Install and manage plugins, Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command)
-- `claude plugin install --config <key>=<value>`.
+- `claude plugin install --config <key>=<value>` sets a `userConfig` option at install time, and the scope defaults to `user`.
   Documentation: [Plugin commands reference, plugin install](https://code.claude.com/docs/en/plugins/cli-reference#plugin-install)
-- `claude plugin configure --values-stdin`, and the release that needs it.
+- `claude plugin configure <name>@<marketplace> --values-stdin` saves option values from a JSON object on standard input, needs the full plugin id, and the release that needs it.
   Documentation: [Plugin commands reference, plugin configure](https://code.claude.com/docs/en/plugins/cli-reference#plugin-configure)
-- How the plugin version is computed and when a new copy reaches users.
+- A plugin's version is read from `plugin.json` first, then from the entry, and a new copy reaches users only when that version differs from the one they hold.
   Documentation: [Plugin loading reference, How Claude Code computes the version](https://code.claude.com/docs/en/plugins/loading#how-claude-code-computes-the-version), [Host and maintain a marketplace, Release a new version](https://code.claude.com/docs/en/plugins/host-marketplace#release-a-new-version)
-- The cache path and the in-place load of a local marketplace.
+- A marketplace plugin is copied into `cache/<marketplace>/<plugin>/<version>/` and loaded from there, and a relative-path plugin in a marketplace added from a local path loads in place.
   Documentation: [Plugin loading reference, In-place and copied plugins](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins)
-- Auto-update is off for a third-party marketplace.
+- Background auto-update is off for a third-party marketplace until a user or an administrator turns it on, and `claude plugin update <plugin>@<marketplace>` updates by hand.
   Documentation: [Install and manage plugins, Keep plugins updated](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated), [Host and maintain a marketplace, Turn on auto-update](https://code.claude.com/docs/en/plugins/host-marketplace#turn-on-auto-update)
-- The messages that adding a local marketplace and installing the plugin printed.
-  Seen: Claude Code 2.1.308, 2026-10-24, `claude plugin marketplace add <checkout>`, then `claude plugin install model-router@model-router`
 
 ## Hooks module
 
 Read in the documentation on 2026-11-05.
 
-- A mod is a plugin whose `hooks/hooks.json` has a `modules` key.
+- A mod is a plugin whose `hooks/hooks.json` has a `modules` key that holds an array with one path, relative to that file.
   Documentation: [Mods reference, Files](https://code.claude.com/docs/en/plugins/mods/reference#files)
-- The hooks module exports `register(on, options)`.
+- The hooks module is an ES module that exports `register(on, options)`, and `options` holds the `userConfig` values with their defaults filled in.
   Documentation: [Mods reference, Files](https://code.claude.com/docs/en/plugins/mods/reference#files)
-- `.js` and `.ts` load directly, and the one bare import allowed.
+- `.js` and `.ts` files load directly with no build step, a hooks module imports only files inside the plugin directory by relative path, and the one bare import allowed is `claude-code`.
   Documentation: [Create a mod](https://code.claude.com/docs/en/plugins/mods/create), [Check what Claude Code reads from your mod](https://code.claude.com/docs/en/plugins/mods/create#check-what-claude-code-reads-from-your-mod)
-- A failing hooks module is skipped and the session continues.
+- A failing hooks module is skipped and the session continues, so a broken mod can look like one that does nothing.
   Documentation: [Troubleshoot a mod](https://code.claude.com/docs/en/plugins/mods/troubleshoot)
-- A marketplace mod loads at the next start or at `/reload-plugins`.
+- A marketplace mod loads at the next start of Claude Code or at `/reload-plugins` in an open session.
   Documentation: [Mods overview, Install or update a mod](https://code.claude.com/docs/en/plugins/mods/overview#install-or-update-a-mod)
-- An installed plugin is cached by version.
+- An installed plugin is cached by version, and an edit reaches the installed copy only after the version rises and the user installs again.
   Documentation: [Create a mod, Share your mod](https://code.claude.com/docs/en/plugins/mods/create#share-your-mod)
 
 ## Subagent events
 
-Read at Claude Code 2.1.308 and 2.1.318. The documentation pages were read on 2026-11-11.
+Read at Claude Code 2.1.308 and 2.1.318, and in the documentation on 2026-11-11.
 
-- `agent.spawn` fires for a start and for a resume.
+- `agent.spawn` fires when a subagent or a teammate is about to start and when a finished or stopped subagent is about to run again, `e.resume` is `{ agentId }` for a resumed run, a changed event passed to `next` is ignored there, and the release from which the resumed run raises the event.
   Documentation: [Mods reference, Subagents](https://code.claude.com/docs/en/plugins/mods/reference#subagents)
-- `SendMessage` resumes a completed subagent, and what stays in effect.
+- `SendMessage` resumes a completed subagent under the same ID with no new Agent call, Explore and Plan return no agent ID, a per-invocation `model` and `effort` stay in effect on the resumed run, and `CLAUDE_CODE_EFFORT_LEVEL` outranks the effort.
   Documentation: [Create custom subagents, Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents), [Choose an effort level](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 - A model set at `agent.spawn` stays on the resumed run.
-  Seen: Claude Code 2.1.318, 2026-11-11, `claude -p --model sonnet --output-format stream-json --verbose` with the plugin loaded by `--plugin-dir`, one `general-purpose` Agent call, then one `SendMessage` to its agent id
-- `turn.complete` carries the `agentId`, and no event marks a subagent as gone.
+  Seen: Claude Code 2.1.318, 2026-11-11, `claude -p --model sonnet --output-format stream-json --verbose` with the plugin loaded by `--plugin-dir`, one `general-purpose` Agent call, then one `SendMessage` to its agent id. The debug log held one routing line for the two runs. The subagent's messages carried `message.model` `claude-haiku-5-5` on its first run and on the resumed run, and the session's own messages carried `claude-sonnet-5-5`.
+- `turn.complete` carries a subagent's `agentId` once for each run of its loop, and no event marks a subagent as gone: a completed, failed or stopped agent can still resume under its id.
   Documentation: the declarations Claude Code 2.1.308 writes beside a loaded mod, `TurnCompleteFields.agentId` and `AgentStatus`
 - `turn.step` carries the `agentId`, and a hook may rewrite its `effort`.
   Documentation: [React to events, Follow a turn](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn); the declarations Claude Code 2.1.308 writes beside a loaded mod, `TurnStepInput.effort`
-- The other fields of `agent.spawn` and `agent.offer`.
+- The other fields of `agent.spawn` (`provider`, `parentModel`, `parentAgentId`, `permissionMode`, `background`, `cwd`) and `agent.offer` (`provider`).
   Documentation: [`claude-code.d.ts` L203](https://github.com/anthropics/claude-code/blob/e379c8eca0af5b02a49bf8e784aeefdd1308de6f/mods/types/claude-code.d.ts#L203) and [L259–L309](https://github.com/anthropics/claude-code/blob/e379c8eca0af5b02a49bf8e784aeefdd1308de6f/mods/types/claude-code.d.ts#L259-L309), written by Claude Code 2.1.277; the declarations Claude Code 2.1.308 writes hold the same fields
 
 ## Validate and test
 
 Read in the documentation on 2026-11-05.
 
-- `claude plugin validate <path>` takes a manifest file or a directory, and the release for both files.
+- `claude plugin validate <path>` takes a manifest file or a directory, a directory with `.claude-plugin/marketplace.json` validates the marketplace, and the release from which a directory with both files validates the marketplace and then the plugin.
   Documentation: [Plugin commands reference, Validate a directory](https://code.claude.com/docs/en/plugins/cli-reference#validate-a-directory)
-- `--strict` treats warnings as errors.
+- `--strict` treats warnings as errors, and the command then exits `1`.
   Documentation: [Plugin commands reference, plugin validate](https://code.claude.com/docs/en/plugins/cli-reference#plugin-validate)
 - A validation run does not check a `SKILL.md` at the plugin root.
   Documentation: [Plugin commands reference, Validate a directory](https://code.claude.com/docs/en/plugins/cli-reference#validate-a-directory)
-- For a mod, validation prints `hooks:` and `calls:` lines.
+- For a mod, validation prints `hooks:` and `calls:` lines that list the events and the API calls found in the module, prints a line for each hook that can refuse an action, with or without a `.catch` handler, and notes that its checks apply none of the plugin directory's own rules for hooks modules.
   Documentation: [Create a mod, Check what Claude Code reads from your mod](https://code.claude.com/docs/en/plugins/mods/create#check-what-claude-code-reads-from-your-mod)
-- The plugin passed `claude plugin validate --strict` on Ubuntu and macOS.
-  Seen: Claude Code 2.1.308, 2026-11-04, `claude plugin validate --strict plugins/model-router`
-- `claude plugin test` runs the `.test.ts` and `.test.tsx` files.
+  Seen: Claude Code 2.1.308, 2026-11-04, `claude plugin validate --strict plugins/model-router` on Ubuntu and macOS. It printed the `hooks:` and `calls:` lines and `✔ Validation passed`, and it noted that its checks apply none of the plugin directory's own rules for hooks modules.
+- `claude plugin test [directory]` runs every file under the directory whose name ends in `.test.ts` or `.test.tsx`, needs no session, sign-in or network, and exits `1` when a test fails.
   Documentation: [Plugin commands reference, plugin test](https://code.claude.com/docs/en/plugins/cli-reference#plugin-test)
-- The plugin's test files ran with no session and passed on Ubuntu.
-  Seen: Claude Code 2.1.308, 2026-11-04, `claude plugin test plugins/model-router`
+  Seen: Claude Code 2.1.308, 2026-11-04, `claude plugin test plugins/model-router` on Ubuntu. It ran the plugin's test files with no session and passed.
 
 ## Package files
 
 Read in the documentation on 2026-11-05.
 
-- The dependency install in the cache needs a `package.json` and a lockfile.
+- When a plugin is copied into the cache, its Node.js dependencies install there only when the plugin root holds both a `package.json` and a supported lockfile.
   Documentation: [Plugin loading reference, Node.js package dependencies](https://code.claude.com/docs/en/plugins/loading#node-js-package-dependencies)
 - The dependency install runs no lifecycle scripts, times out after 60 seconds and cannot be turned off.
   Documentation: [Plugin loading reference, Limits on the dependency install](https://code.claude.com/docs/en/plugins/loading#limits-on-the-dependency-install)
-- A relative `source` resolves to `<marketplace root>/plugins/formatter`.
+- A relative `source` such as `./plugins/formatter` resolves to `<marketplace root>/plugins/formatter`, though the catalogue sits in `.claude-plugin/`.
   Documentation: [Marketplace reference, Relative path plugin source](https://code.claude.com/docs/en/plugins/marketplace-reference#relative-path-plugin-source)
+
+## Claude Code project skills and configuration
+
+Read in the documentation on 2026-11-19.
+
+- Project skills load from `.claude/skills/` in the folder Claude Code starts in and in each parent up to the repository root.
+  Documentation: [Extend Claude with skills](https://code.claude.com/docs/en/skills)
+- `CLAUDE_CONFIG_DIR` replaces the configuration folder `~/.claude`, which holds the settings, the session history and the plugins.
+  Documentation: [Environment variables](https://code.claude.com/docs/en/env-vars)
+- `--debug-file <path>` writes the debug log to that path and turns debug mode on, and without it the debug log is `~/.claude/debug/<session-id>.txt`.
+  Documentation: [CLI reference, CLI flags](https://code.claude.com/docs/en/cli-reference), [Environment variables](https://code.claude.com/docs/en/env-vars)
 
 ## Claude Code gaps
 
 Read in the documentation on 2026-11-05.
 
-- No rule for the declaration form of `register`, free `setTimeout` globals or a size limit on the module.
+- The Mods reference gives no rule for the declaration form of `register` in a hooks module, for free `setTimeout` globals or for a size limit on the module.
   Documentation: [Mods reference](https://code.claude.com/docs/en/plugins/mods/reference)
+- No run has shown the effort of a resumed request: the stream carries no request's effort.
+- A run under `--model haiku` could not show whether a routed model stays on a resumed run: the plugin routed the same task to `haiku`.

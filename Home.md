@@ -53,13 +53,34 @@ The line under the heading names three things:
 
 ## Adding evidence
 
-A fact about a client lives in the repository's `docs/clients.md` as a plain statement, with no release, date or commit. Its evidence lives here.
+A fact about a client lives in the repository's `docs/clients.md` as a plain statement. Its evidence lives here, on the client's evidence page.
 
-- Use the heading the fact sits under in `docs/clients.md`, on the client's evidence page.
-- Under the heading, one line says the release and the date: `Read at omp 19.0.0 on 2026-01-31.`
-- Each fact gets one item: the fact in a few words, then its evidence on the next line.
-- `Source:` links the client's code and `Documentation:` its documents, each as a permalink at a pinned commit. A documentation site with no revision is linked as it is.
-- `Seen:` gives the client version, the date and the command of a run that showed the fact.
+### What a fact holds
+
+1. A fact says what the client does, in the present tense. It does not tell what a run did: no probe or fixture names, no stand-in models, no model a run happened to use, no timings, no counts, no platform a run used, and no quoted line of model-router's plugin or scripts.
+2. A condition of the fact stays in it: a setting that must be on, a scope, an isolation mode, or a platform where the behaviour differs by platform.
+3. A version stays only when it is the subject of the fact, or when code or CI depends on it. The release a fact was read or seen at never stays.
+4. A fact is as strong as its evidence, and this page shows which: `Documentation:` alone means documented and not seen, `Source:` means read in the code and not run, and `Seen:` means a run showed it. The fact carries no "not run", "source reading" or "read at".
+5. A sentence about model-router's own plugin is not a client fact. It may stay where it says why a client fact matters, and it gets no item here.
+
+### The heading is the address
+
+- A heading of `docs/clients.md` that has evidence holds one line before its first fact: `Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp-catalogue)`.
+- The section here has the same heading text.
+- A renamed heading changes four places: the heading in `docs/clients.md`, its `Evidence:` link, the heading here and every link to it in the repository.
+- A new heading gets a new section here with the same text.
+- Sections follow the order of the headings in `docs/clients.md`, and items follow the order of the facts.
+- A fact that is reworded, removed or moved takes its item along.
+
+### A section
+
+- Under the heading, one line names the client, the release, the date and at most one commit: `Read at omp 19.0.0 on 2026-01-31.`
+- Each bullet of `docs/clients.md` that has evidence gets one item. The item names every claim of its bullet in a few words, then its evidence on the next lines.
+- `Source:` links the client's code and `Documentation:` its documents, each as a permalink at a pinned commit. A documentation site with no revision is linked as it is. An item may name a file of this repository or a published package in place of a link.
+- `Seen:` gives the release, the date and the command where they are recorded, and what the run showed.
+- An item carries a read date only where it differs from the section's.
+- The section of a part heading, such as `Oh My Pi`, may hold one item, "How the runs were set up", with the conditions the runs of that part shared.
+- The gaps section of a page holds what no run has covered. The gaps section of `docs/clients.md` holds only what is not known about the client.
 
 ## What an entry never holds
 
