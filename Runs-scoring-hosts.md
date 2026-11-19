@@ -1,5 +1,30 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-19 · Both hosts still answer after the change for an unreadable reply body
+
+api.typesafe.ai and openrouter.ai/api · branch `claude/own-transport-d96ec0` at `ebce696` · hosts
+
+**Question.** After the change that keeps an error status whose body cannot be read, does `route` still get a decision from each scoring host?
+
+**Verdict.** Each host answers one request with the four headers, and `route` returns a decision with both levels, a model name and integer token counts, as in the entry below.
+
+**Command**
+
+```sh
+# The script of the entry below, run on the newer commit of the branch.
+node g4.mjs <checkout of the branch>
+```
+
+**Observed**
+
+```text
+typesafe request https://api.typesafe.ai/v1/systemone headers=Accept,Authorization,Content-Type,User-Agent user-agent=model-router/dev (+https://github.com/Akurganow/model-router)
+typesafe G4 pass tier=2 work=1 model=jev-1.14.0 input_tokens=623 output_tokens=30 requests=1
+openrouter request https://openrouter.ai/api/v1/systemone headers=Accept,Authorization,Content-Type,User-Agent user-agent=model-router/dev (+https://github.com/Akurganow/model-router)
+openrouter G4 pass tier=2 work=1 model=typesafe/jev-1.14-20261014 input_tokens=623 output_tokens=30 requests=1
+g4: pass
+```
+
 ## 2026-11-19 · The plugin's own transport gets a decision from both hosts
 
 api.typesafe.ai and openrouter.ai/api · branch `claude/own-transport-d96ec0` at `f631cf1` · hosts
