@@ -84,6 +84,8 @@ Read in the documentation on 2026-11-05.
   Documentation: [Mods reference, Files](https://code.claude.com/docs/en/plugins/mods/reference#files)
 - `.js` and `.ts` files load directly with no build step, a hooks module imports only files inside the plugin directory by relative path, and the one bare import allowed is `claude-code`.
   Documentation: [Create a mod](https://code.claude.com/docs/en/plugins/mods/create), [Check what Claude Code reads from your mod](https://code.claude.com/docs/en/plugins/mods/create#check-what-claude-code-reads-from-your-mod)
+- `$.ui.ask` takes at most four options.
+  Seen: Claude Code 2.1.318 on 2026-11-20, `claude plugin test plugins/model-router` with a dialog of five options. The call is refused with `$.ui.ask takes at most 4 options (got 5)`.
 - A failing hooks module is skipped and the session continues, so a broken mod can look like one that does nothing.
   Documentation: [Troubleshoot a mod](https://code.claude.com/docs/en/plugins/mods/troubleshoot)
 - A marketplace mod loads at the next start of Claude Code or at `/reload-plugins` in an open session.
