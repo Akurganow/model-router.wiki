@@ -129,6 +129,10 @@ Read in the documentation on 2026-11-05.
 - `claude plugin test [directory]` runs every file under the directory whose name ends in `.test.ts` or `.test.tsx`, needs no session, sign-in or network, and exits `1` when a test fails.
   Documentation: [Plugin commands reference, plugin test](https://code.claude.com/docs/en/plugins/cli-reference#plugin-test)
   Seen: Claude Code 2.1.308, 2026-11-04, `claude plugin test plugins/model-router` on Ubuntu. It ran the plugin's test files with no session and passed.
+- Under `claude plugin test`, a `$.ui.ask` dialog given one option holds that option followed by `Yes`.
+  Two or more options arrive as given. The type declarations Claude Code writes for a plugin say of `$.ui.ask` that fewer than two options are padded with Yes/No.
+  Read in the type declarations of Claude Code 2.1.318 (`AskOptions.options`: "2-4 option labels; fewer than two are padded with Yes/No") on 2026-11-21.
+  Seen: Claude Code 2.1.318, `claude plugin test plugins/model-router`, 2026-11-21: a plugin dialog with one option (`provider`) reached the `tool.call` hook of `AskUserQuestion` with two options, the plugin's option and `Yes`; dialogs with two (`scope`) and four (`gateway`) options arrived as given; a test answer of `Yes` to the one-option dialog was not one of the plugin's offered values, so the plugin reported the setting unchanged
 
 ## Package files
 
