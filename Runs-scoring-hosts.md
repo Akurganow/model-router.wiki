@@ -1,5 +1,52 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-21 · Whether the shipped code reads the answers of the OpenAI and Google models on all four paths
+
+api.openai.com, generativelanguage.googleapis.com and openrouter.ai/api/alpha · branch `integration/decision-providers` at `bb0aee2` · hosts
+
+**Question.** Does the plugin's own code get a decision with both levels from the OpenAI model and the Google model, each asked directly and through OpenRouter?
+
+**Verdict.** Each of the four rows answers HTTP 200 to one request, and `scoreWork` reads each reply into a decision with both levels. For the sample brief the OpenAI model gives tier 1 and work 0 on both paths, and the Google model gives tier 1 and work 1 on both paths. The four requests took 2402, 422, 493 and 861 ms.
+
+**Command**
+
+```sh
+# probe5.ts is a one-off script that is not in the repository. It runs from source under
+# Node inside a checkout of the branch. For each of four rows it calls plan from
+# src/core/providers/provider.ts with the row's provider and gateway, sets the retries of
+# each attempt to 0, and calls scoreWork from src/core/decision/decide.ts with the routing
+# state of one sample brief. The rows are the providers openai and google, each with the
+# gateways direct and openrouter.
+# The fetch it hands to scoreWork sends each request with Node's built-in fetch and replaces
+# the User-Agent with decisions-probe. A second request in one row, or a fifth in the run,
+# stops the run.
+# Brief: role "coder", description "Rename a function", task "Rename the function parseDate
+# to parseIsoDate in src/dates.ts and update its three callers. Run npm test; every test
+# must pass.".
+# For each row it prints a status line, the reply, and the decision that scoreWork returned.
+# The keys come from the env file named in the argument; no other key is read.
+# The replies below are shown without the fields that identify the request and its price.
+node probe5.ts --send --keys-file <env file>
+```
+
+**Observed**
+
+```text
+row=openai/direct requests=1 status=200 ms=2402
+reply={"model":"gpt-6-luna","answers":[{"type":"score","name":"tier","score":0.75,"probabilities":[{"value":0,"label":"0","probability":0.29},{"value":1,"label":"1","probability":0.67},{"value":2,"label":"2","probability":0.04}],"confidence":0.51},{"type":"score","name":"work","score":0.29,"probabilities":[{"value":0,"label":"0","probability":0.73},{"value":1,"label":"1","probability":0.25},{"value":2,"label":"2","probability":0.02}],"confidence":0.56}],"usage":{"input_tokens":532,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":532}}
+decision={"tier":1,"work":0,"probabilities":"0.67/0.73","suffix":" · openai gpt-6-luna · 532/0 tok"}
+row=google/direct requests=1 status=200 ms=422
+reply={"answers":{"work":{"confidence":0.6109451146737979,"score":0.969467275189827,"probabilities":{"0":0.20979380506818754,"2":0.1792610802580146,"1":0.6109451146737979},"legend":{"1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right.","0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check."},"type":"score"},"tier":{"confidence":0.47990369392565074,"score":0.6518125039786995,"probabilities":{"1":0.47990369392565074,"0":0.4341419010478249,"2":0.08595440502652438},"legend":{"1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"type":"score"}},"usage":{"total_tokens":457,"total_input_tokens":457,"input_tokens_by_modality":[{"modality":"text","tokens":457}],"total_output_tokens":0}}
+decision={"tier":1,"work":1,"probabilities":"0.48/0.61","suffix":" · google · 457/0 tok"}
+row=openai/openrouter requests=1 status=200 ms=493
+reply={"model":"openai/gpt-6-luna-decisions-20261006","answers":{"tier":{"type":"score","score":0.88,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.19,"1":0.74,"2":0.07},"confidence":0.61},"work":{"type":"score","score":0.22,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.79,"1":0.2,"2":0.01},"confidence":0.67}},"usage":{"input_tokens":514,"output_tokens":0},"provider":"OpenAI"}
+decision={"tier":1,"work":0,"probabilities":"0.74/0.79","suffix":" · openrouter openai/gpt-6-luna-decisions-20261006 · 514/0 tok"}
+row=google/openrouter requests=1 status=200 ms=861
+reply={"model":"google/gemini-decision-1-20261111","answers":{"tier":{"type":"score","score":0.6518125039786995,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.4341419010478249,"1":0.47990369392565074,"2":0.08595440502652438},"confidence":0.47990369392565074},"work":{"type":"score","score":0.969467275189827,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.20979380506818754,"1":0.6109451146737979,"2":0.1792610802580146},"confidence":0.6109451146737979}},"usage":{"input_tokens":457,"output_tokens":0},"provider":"Google AI Studio"}
+decision={"tier":1,"work":1,"probabilities":"0.48/0.61","suffix":" · openrouter google/gemini-decision-1-20261111 · 457/0 tok"}
+requests sent in all: 4
+```
+
 ## 2026-11-21 · Whether the scoring hosts accept a task that quotes an image reference
 
 api.openai.com, generativelanguage.googleapis.com and openrouter.ai/api/alpha · branch `main` at `a3a199f` · hosts
