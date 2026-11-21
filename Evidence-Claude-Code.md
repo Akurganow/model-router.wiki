@@ -80,8 +80,9 @@ Read in the documentation on 2026-11-05.
 
 - A mod is a plugin whose `hooks/hooks.json` has a `modules` key that holds an array with one path, relative to that file.
   Documentation: [Mods reference, Files](https://code.claude.com/docs/en/plugins/mods/reference#files)
-- The hooks module is an ES module that exports `register(on, options)`, and `options` holds the `userConfig` values with their defaults filled in.
+- The hooks module is an ES module that exports `register(on, options)`; `options` holds the `userConfig` values with their defaults filled in; when the list that the manifest's `options` key gives for an option does not hold the option's stored value, the `options` argument of `register` carries the default and not the stored value; the stored value stays under `pluginConfigs`.
   Documentation: [Mods reference, Files](https://code.claude.com/docs/en/plugins/mods/reference#files)
+  Seen: Claude Code 2.1.318 on 2026-11-21, `claude plugin install <plugin>@<marketplace> --config provider=auto`, a `claude plugin update` to a version whose list lacks the value, then `claude -p --output-format stream-json --verbose --debug-file <log>`. The module got the manifest default for the value and for an option never set, and the stored value stayed in `pluginConfigs`; one stored value and one list change were tested.
 - `.js` and `.ts` files load directly with no build step, a hooks module imports only files inside the plugin directory by relative path, and the one bare import allowed is `claude-code`.
   Documentation: [Create a mod](https://code.claude.com/docs/en/plugins/mods/create), [Check what Claude Code reads from your mod](https://code.claude.com/docs/en/plugins/mods/create#check-what-claude-code-reads-from-your-mod)
 - `$.ui.ask` takes at most four options.
@@ -90,6 +91,8 @@ Read in the documentation on 2026-11-05.
   Documentation: [Troubleshoot a mod](https://code.claude.com/docs/en/plugins/mods/troubleshoot)
 - A marketplace mod loads at the next start of Claude Code or at `/reload-plugins` in an open session.
   Documentation: [Mods overview, Install or update a mod](https://code.claude.com/docs/en/plugins/mods/overview#install-or-update-a-mod)
+- In print mode, a turn that ends in a sign-in error exits with status 1, and it has loaded the hooks module and run its `session.start` hook.
+  Seen: Claude Code 2.1.318 on 2026-11-21, `claude -p --output-format stream-json --verbose --debug-file <log>`. Both turns exited 1 with a sign-in error, and each debug log held the module's load and its settled `session.start` hook; the run does not show the order of the hook against the sign-in check.
 - An installed plugin is cached by version, and an edit reaches the installed copy only after the version rises and the user installs again.
   Documentation: [Create a mod, Share your mod](https://code.claude.com/docs/en/plugins/mods/create#share-your-mod)
 
@@ -157,3 +160,5 @@ Read in the documentation on 2026-11-05.
   Documentation: [Mods reference](https://code.claude.com/docs/en/plugins/mods/reference)
 - No run has shown the effort of a resumed request: the stream carries no request's effort.
 - A run under `--model haiku` could not show whether a routed model stays on a resumed run: the plugin routed the same task to `haiku`.
+- No run has shown whether an `options` list may hold six values, or whether a `userConfig` string with no `options` list reaches the hooks module as stored.
+- No run has shown an interactive session, a plugin loaded from the versioned cache, or a signed-in turn.

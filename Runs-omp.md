@@ -1,5 +1,70 @@
 Runs of model-router in Oh My Pi. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-21 · What an omp extension sees of stored plugin settings across an upgrade
+
+omp 18.20.0 · a test plugin, no model-router build · live
+
+**Question.** From an extension on `session_start`, does `getPluginSettings` return the manifest default for an `enum` setting that is not stored, and does it keep a stored `enum` value that a newer manifest no longer lists?
+
+**Verdict.** The extension reads only stored settings: an unset `enum` gets no manifest default, and a stored value that a newer manifest no longer lists stays as stored; `omp plugin config get` fills the default, and `omp plugin config validate` rejects the unlisted value.
+
+**Command**
+
+```sh
+# <copy> is a folder directly under the home folder, <scratch> a scratch folder
+# Each `omp -p` turn also ran with a cost cap, which is not shown.
+export PI_CONFIG_DIR=<name of the copy folder> PI_CODING_AGENT_DIR=<copy>/agent
+omp plugin marketplace add <scratch>/market          # tree v1: enum "provider" with auto, openrouter-first, typesafe, openrouter
+omp plugin install settings-probe-entry@settings-probe-market
+omp plugin config set settings-probe provider auto
+omp -p --model openrouter/z-ai/glm-5.3-flash --no-session --no-title --thinking low --tools read --max-time 120s "Reply with the single word ok."
+# replace the tree: v2 lists provider typesafe, openai, google and adds enum "gateway", default direct
+omp plugin marketplace update settings-probe-market
+omp plugin upgrade settings-probe-entry@settings-probe-market
+omp plugin config get settings-probe gateway --json
+omp plugin config validate
+omp -p --model openrouter/z-ai/glm-5.3-flash --no-session --no-title --thinking low --tools read --max-time 120s "Reply with the single word ok."
+```
+
+**Observed**
+
+```text
+omp --version: omp/18.20.0
+=== load v1
++ omp plugin marketplace add <scratch>/market
+✔ Added marketplace: <scratch>/market
++ omp plugin install settings-probe-entry@settings-probe-market
+✔ Installed settings-probe-entry from settings-probe-market (1.0.0)
+=== store provider=auto
++ omp plugin config set settings-probe provider auto
+✔ Set provider
++ omp plugin config get settings-probe provider --json
+{"provider":"auto"}
+=== turn A, version 1
+--- turn A
+turn A exit status: 0
+settings-probe 1.0.0 settings={"provider":"auto"}
+settings-probe lockfile={"plugins":{"version":"1.0.0","enabledFeatures":null,"enabled":true},"settings":{"provider":"auto"}}
+=== replace the tree with v2 and update
++ omp plugin marketplace update settings-probe-market
+✔ Updated marketplace: settings-probe-market
++ omp plugin upgrade settings-probe-entry@settings-probe-market
+Upgraded settings-probe-entry@settings-probe-market (user) to 2.0.0
+=== settings through the command line, no model call
++ omp plugin config get settings-probe provider --json
+{"provider":"auto"}
++ omp plugin config get settings-probe gateway --json
+{"gateway":"direct"}
++ omp plugin config validate
+✘ settings-probe.provider: Must be one of: typesafe, openai, google
+config validate exit status: 1
+=== turn B, version 2
+--- turn B
+turn B exit status: 0
+settings-probe 2.0.0 settings={"provider":"auto"}
+settings-probe lockfile={"plugins":{"version":"2.0.0","enabledFeatures":null,"enabled":true},"settings":{"provider":"auto"}}
+```
+
 ## 2026-11-20 · The first task routes with the limit and the key rule taken from the core
 
 omp 19.0.0 · branch `claude/shared-harness-parts-13c4af` at `ffd3e0e` · evals

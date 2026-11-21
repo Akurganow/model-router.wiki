@@ -1,5 +1,171 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-21 · Whether the scoring hosts accept a task that quotes an image reference
+
+api.openai.com, generativelanguage.googleapis.com and openrouter.ai/api/alpha · branch `main` at `a3a199f` · hosts
+
+**Question.** Does each scoring host answer HTTP 200 to a task that quotes an image reference?
+
+**Verdict.** All four rows answer HTTP 200 to a task that quotes an image reference, with an answer for both questions. The rows are OpenAI's and Google's own hosts, and the OpenRouter decisions route for the OpenAI model and the Google model.
+
+**Command**
+
+```sh
+# probe-hosts.mjs is a one-off script that is not in the repository. For the image
+# probe it sends four POST requests, one to each of four rows: the OpenAI and Google
+# hosts directly, and the OpenRouter route for two models. Node's built-in fetch sends
+# each request, and the script prints one status line and one reply for each.
+# Headers it sets: Authorization: Bearer <key> on the OpenAI and OpenRouter requests,
+# x-goog-api-key: <key> with no prefix on the Google request, and on every request
+# Accept: application/json, Content-Type: application/json, User-Agent: decisions-probe.
+# Body: model, input or state (the routing state as JSON text), and questions, one score
+# question per part named tier and work, each with its instructions and three level
+# descriptions.
+# Brief: role "coder", description "Fix it", task "Fix the bug shown in <image:0123456789abcdef0123456789abcdef>.".
+# The keys come from the env file named in the argument; no other key is read.
+# The replies below are shown without the fields that identify the request and its price.
+node probe-hosts.mjs <checkout> image --send --keys-file <env file>
+```
+
+**Observed**
+
+```text
+openai-direct/image/real status=200 ms=2565
+{"model":"gpt-6-luna","answers":[{"type":"score","name":"tier","score":1.69,"probabilities":[{"value":0,"label":"0","probability":0.09},{"value":1,"label":"1","probability":0.13},{"value":2,"label":"2","probability":0.78}],"confidence":0.53},{"type":"score","name":"work","score":0.73,"probabilities":[{"value":0,"label":"0","probability":0.38},{"value":1,"label":"1","probability":0.51},{"value":2,"label":"2","probability":0.11}],"confidence":0.27}],"usage":{"input_tokens":522,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":522}}
+google-direct/image/real status=200 ms=437
+{"answers":{"work":{"confidence":0.6019133833106548,"score":1.2136645427811494,"probabilities":{"1":0.6019133833106548,"2":0.30587557973524737,"0":0.09221103695409799},"legend":{"2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check."},"type":"score"},"tier":{"confidence":0.7755249256899175,"score":1.7643271314501203,"probabilities":{"2":0.7755249256899175,"1":0.21327728007028535,"0":0.011197794239797162},"legend":{"2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause.","0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files."},"type":"score"}},"usage":{"total_tokens":458,"total_input_tokens":458,"input_tokens_by_modality":[{"modality":"text","tokens":458}],"total_output_tokens":0}}
+openrouter-openai/image/real status=200 ms=340
+{"model":"openai/gpt-6-luna-decisions-20261006","answers":{"tier":{"type":"score","score":1.76,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.07,"1":0.1,"2":0.83},"confidence":0.64},"work":{"type":"score","score":0.67,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.43,"1":0.47,"2":0.1},"confidence":0.2}},"usage":{"input_tokens":504,"output_tokens":0},"provider":"OpenAI"}
+openrouter-google/image/real status=200 ms=334
+{"model":"google/gemini-decision-1-20261111","answers":{"tier":{"type":"score","score":1.7643271314501203,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.011197794239797162,"1":0.21327728007028535,"2":0.7755249256899175},"confidence":0.7755249256899175},"work":{"type":"score","score":1.2136645427811494,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.09221103695409799,"1":0.6019133833106548,"2":0.30587557973524737},"confidence":0.6019133833106548}},"usage":{"input_tokens":458,"output_tokens":0},"provider":"Google AI Studio"}
+```
+
+## 2026-11-21 · Whether the OpenRouter decisions route takes a string state for both models
+
+openrouter.ai/api/alpha · branch `main` at `a3a199f` · hosts
+
+**Question.** Does the OpenRouter decisions route accept a string `state` for an OpenAI model and a Google model, and what does each reply name?
+
+**Verdict.** The route answers HTTP 200 to a string `state` for both models. `answers` is a map by question key with `probabilities` keyed "0" to "2". The usage names are `input_tokens` and `output_tokens`. Each reply names its model with a date suffix: `openai/gpt-6-luna-decisions-20261006` and `google/gemini-decision-1-20261111`. The text `invalid` as the key gets HTTP 401.
+
+**Command**
+
+```sh
+# probe-hosts.mjs is a one-off script that is not in the repository. For the openrouter
+# probe it sends four POST requests to https://openrouter.ai/api/alpha/decisions with
+# Node's built-in fetch: two for openai/gpt-6-luna-decisions and two for
+# google/gemini-decision-1. For each model, one request has the real key and one has the
+# text invalid as the key. It prints one status line and one reply for each request.
+# Headers it sets: Authorization: Bearer <key>, Accept: application/json,
+# Content-Type: application/json, User-Agent: decisions-probe.
+# Body: state (the routing state as a JSON string), model and questions, an object keyed
+# by the part names tier and work, each with its instructions and three criteria.
+# Brief: role "coder", description "Fix it", task "Fix the bug.".
+# The key comes from the env file named in the argument; no other key is read.
+# The replies below are shown without the fields that identify the request and its price.
+node probe-hosts.mjs <checkout> openrouter --send --keys-file <env file>
+```
+
+**Observed**
+
+```text
+openrouter-openai/plain/real status=200 ms=461
+{"model":"openai/gpt-6-luna-decisions-20261006","answers":{"tier":{"type":"score","score":1.93,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.02,"1":0.03,"2":0.95},"confidence":0.9},"work":{"type":"score","score":0.49,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.54,"1":0.43,"2":0.03},"confidence":0.27}},"usage":{"input_tokens":488,"output_tokens":0},"provider":"OpenAI"}
+openrouter-openai/plain/invalid status=401 ms=30
+{"error":{"message":"Missing Authentication header","code":401}}
+openrouter-google/plain/real status=200 ms=330
+{"model":"google/gemini-decision-1-20261111","answers":{"tier":{"type":"score","score":1.8205809657551977,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.009911569739134969,"1":0.15959589476653246,"2":0.8304925354943326},"confidence":0.8304925354943326},"work":{"type":"score","score":1.2755738063965518,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.08359846020699421,"1":0.5572292731894598,"2":0.35917226660354606},"confidence":0.5572292731894598}},"usage":{"input_tokens":430,"output_tokens":0},"provider":"Google AI Studio"}
+openrouter-google/plain/invalid status=401 ms=21
+{"error":{"message":"Missing Authentication header","code":401}}
+```
+
+## 2026-11-21 · Whether the Google host takes the key header and the answer map
+
+generativelanguage.googleapis.com · branch `main` at `a3a199f` · hosts
+
+**Question.** Does `generativelanguage.googleapis.com` accept the key in `x-goog-api-key` and answer with a map of probabilities keyed "0" to "2", and what status does a bad key get?
+
+**Verdict.** The host answers HTTP 200 to the key in `x-goog-api-key`. `answers` is a map by question key, and each score answer holds `probabilities` keyed "0" to "2" and a `legend`. The usage names are `total_input_tokens` and `total_output_tokens`, and the reply names no model. The one real-key request took 718 ms. The text `invalid` as the key gets HTTP 400 with the reason `API_KEY_INVALID`.
+
+**Command**
+
+```sh
+# probe-hosts.mjs is a one-off script that is not in the repository. For the google
+# probe it sends two POST requests to https://generativelanguage.googleapis.com/v1beta/decisions
+# with Node's built-in fetch, and prints one status line and one reply for each request.
+# Headers it sets: x-goog-api-key: <key> with no prefix, Accept: application/json,
+# Content-Type: application/json, User-Agent: decisions-probe.
+# Body: model, input (the routing state as JSON text) and questions, an object keyed by
+# the part names tier and work, each with its instructions and three criteria.
+# Brief: role "coder", description "Fix it", task "Fix the bug.". The second request
+# sends the text invalid as the key.
+# The key comes from the env file named in the argument; no other key is read.
+node probe-hosts.mjs <checkout> google --send --keys-file <env file>
+```
+
+**Observed**
+
+```text
+google-direct/plain/real status=200 ms=718
+{"answers":{"tier":{"confidence":0.8304925354943326,"score":1.8205809657551977,"probabilities":{"2":0.8304925354943326,"1":0.15959589476653246,"0":0.009911569739134969},"legend":{"1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"type":"score"},"work":{"confidence":0.5572292731894598,"score":1.2755738063965518,"probabilities":{"2":0.35917226660354606,"0":0.08359846020699421,"1":0.5572292731894598},"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"type":"score"}},"usage":{"total_tokens":430,"total_input_tokens":430,"input_tokens_by_modality":[{"modality":"text","tokens":430}],"total_output_tokens":0}}
+google-direct/plain/invalid status=400 ms=55
+{
+  "error": {
+    "code": 400,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+        "reason": "API_KEY_INVALID",
+        "domain": "googleapis.com",
+        "metadata": {
+          "service": "generativelanguage.googleapis.com"
+        }
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.LocalizedMessage",
+        "locale": "en-US",
+        "message": "API key not valid. Please pass a valid API key."
+      }
+    ]
+  }
+}
+```
+
+## 2026-11-21 · Whether the OpenAI host takes the score labels and what a bad key gets
+
+api.openai.com · branch `main` at `a3a199f` · hosts
+
+**Question.** Does `api.openai.com` accept score levels labelled "0", "1" and "2" with integer values 0 to 2, and what status does a bad key get?
+
+**Verdict.** The host answers HTTP 200 and accepts the labels. Each answer carries the question's name and three probabilities with the integer values 0, 1 and 2. The reply names `gpt-6-luna` and counts 506 input tokens and 0 output tokens. The one real-key request took 2445 ms. The text `invalid` as the key gets HTTP 401 with a plain-text body, not the JSON error object.
+
+**Command**
+
+```sh
+# probe-hosts.mjs is a one-off script that is not in the repository. For the openai
+# probe it sends two POST requests to https://api.openai.com/v1/decisions with Node's
+# built-in fetch, and prints one status line and one reply for each request.
+# Headers it sets: Authorization: Bearer <key>, Accept: application/json,
+# Content-Type: application/json, User-Agent: decisions-probe.
+# Body: model, input (the routing state as JSON text) and questions. Two score questions,
+# named tier and work, each with levels labelled "0", "1" and "2".
+# Brief: role "coder", description "Fix it", task "Fix the bug.". The second request
+# sends the text invalid as the key.
+# The key comes from the env file named in the argument; no other key is read.
+node probe-hosts.mjs <checkout> openai --send --keys-file <env file>
+```
+
+**Observed**
+
+```text
+openai-direct/plain/real status=200 ms=2445
+{"model":"gpt-6-luna","answers":[{"type":"score","name":"tier","score":1.88,"probabilities":[{"value":0,"label":"0","probability":0.02},{"value":1,"label":"1","probability":0.08},{"value":2,"label":"2","probability":0.9}],"confidence":0.82},{"type":"score","name":"work","score":0.48,"probabilities":[{"value":0,"label":"0","probability":0.56},{"value":1,"label":"1","probability":0.4},{"value":2,"label":"2","probability":0.04}],"confidence":0.28}],"usage":{"input_tokens":506,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":506}}
+openai-direct/plain/invalid status=401 ms=71
+(the plain-text body is not shown)
+```
+
 ## 2026-11-19 · Both hosts still answer after the change for an unreadable reply body
 
 api.typesafe.ai and openrouter.ai/api · branch `claude/own-transport-d96ec0` at `ebce696` · hosts

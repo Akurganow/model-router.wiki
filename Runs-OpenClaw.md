@@ -1,5 +1,81 @@
 Runs of model-router in OpenClaw. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-21 · A manifest with a gateway setting and two key settings, and a new command
+
+OpenClaw 2026.11.1 · branch `main` at `a3a199f` · live
+
+**Question.** Does a manifest that adds a `gateway` string setting and two secret key settings load with no diagnostic, does `openclaw config set` accept a value for each of them under `additionalProperties: false`, and does a command added beside the plugin's two commands register in a running Gateway?
+
+**Verdict.** The manifest with the three settings loaded, its one diagnostic being the provenance warning; `config set` took a value for each setting and declined an undeclared key; and the added command registered in the running Gateway beside the plugin's two, though no chat turn ran, so no command was called.
+
+**Command**
+
+```sh
+# Every command ran with OPENCLAW_HOME, OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH set to a fresh home, with OPENCLAW_DISABLE_BONJOUR, OPENCLAW_NO_RESPAWN, OPENCLAW_SKIP_CHANNELS, OPENCLAW_SKIP_CRON and OPENCLAW_NO_AUTO_UPDATE set to 1, and standard input closed.
+# The plugin was a copy of the built plugin folder: its manifest got the three settings, and its entry registered one more command.
+openclaw config set gateway.mode local
+openclaw config set gateway.bind loopback
+openclaw config set gateway.port <port> --strict-json
+openclaw config set gateway.auth.mode token
+openclaw config set update.checkOnStart false --strict-json
+openclaw config set discovery.mdns.mode off
+openclaw config set logging.level debug
+openclaw config set logging.file <home>/gateway-file.log
+openclaw config set plugins.load.paths '["<scratch>/plugin"]' --strict-json
+openclaw plugins enable model-router-openclaw --accept-capabilities
+openclaw config set plugins.entries.model-router-openclaw.config.gateway auto
+openclaw config set plugins.entries.model-router-openclaw.config.openai_api_key <value>
+openclaw config set plugins.entries.model-router-openclaw.config.google_api_key <value>
+openclaw config get plugins.entries.model-router-openclaw.config.gateway
+openclaw config validate
+openclaw plugins inspect model-router-openclaw --runtime --json
+openclaw plugins doctor
+OPENCLAW_GATEWAY_TOKEN=<token> openclaw gateway run --port <port> --bind loopback --auth token --verbose
+# After the Gateway has stopped:
+openclaw config set plugins.entries.model-router-openclaw.config.not_declared x
+```
+
+**Observed**
+
+```text
+Updated plugins.entries.model-router-openclaw.config.gateway. Change will apply without restarting the gateway.
+Updated plugins.entries.model-router-openclaw.config.openai_api_key. Change will apply without restarting the gateway.
+Updated plugins.entries.model-router-openclaw.config.google_api_key. Change will apply without restarting the gateway.
+auto
+Config valid: $OPENCLAW_HOME/state/openclaw.json
+
+{
+  "status": "loaded",
+  "imported": true,
+  "enabled": true,
+  "contracts.tools": [
+    "model_router_config"
+  ],
+  "diagnostics": [
+    {
+      "level": "warn",
+      "pluginId": "model-router-openclaw",
+      "source": "<scratch>/plugin/index.js",
+      "message": "OpenClaw can't verify where this plugin came from. Review it with 'openclaw plugins inspect model-router-openclaw'. Adding it to plugins.allow lets it load, but does not make it trusted. If it's an official plugin, reinstall it from its official npm package or its official ClawHub listing to enable trusted features. reason=record-missing; registryPath=\"<home>/state/state/openclaw.sqlite\"; origin=\"config\"; installSource=null; installSpec=null."
+    }
+  ],
+  "commands": []
+}
+
+Diagnostics:
+- model-router-openclaw: OpenClaw can't verify where this plugin came from. Review it with 'openclaw plugins inspect model-router-openclaw'. Adding it to plugins.allow lets it load, but does not make it trusted. If it's an official plugin, reinstall it from its official npm package or its official ClawHub listing to enable trusted features. reason=record-missing; registryPath="<home>/state/state/openclaw.sqlite"; origin="config"; installSource=null; installSpec=null.
+
+Gateway exit status: 0
+Registered plugin command: /model-router-provider (plugin: model-router-openclaw)
+Registered plugin command: /model-router-scope (plugin: model-router-openclaw)
+Registered plugin command: /model-router-gateway (plugin: model-router-openclaw)
+[gateway] [plugins] OpenClaw can't verify where this plugin came from. Review it with 'openclaw plugins inspect model-router-openclaw'. Adding it to plugins.allow lets it load, but does not make it trusted. If it's an official plugin, reinstall it from its official npm package or its official ClawHub listing to enable trusted features. reason=record-missing; registryPath="<home>/state/state/openclaw.sqlite"; origin="config"; installSource=null; installSpec=null. (plugin=model-router-openclaw, source=<scratch>/plugin/index.js)
+[gateway] http server listening (16 plugins: …, model-router-openclaw, …; 2.4s)
+
+Config change declined. No settings were saved.
+Config validation failed: plugins.entries.model-router-openclaw.config: invalid config: must not have additional properties: "not_declared"
+```
+
 ## 2026-11-20 · A spawned session routes with the limit and the outcome taken from the core
 
 OpenClaw 2026.11.1 · branch `claude/shared-harness-parts-13c4af` at `ffd3e0e` · live
