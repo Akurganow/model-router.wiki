@@ -1,5 +1,51 @@
 Runs of model-router in Claude Code. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-22 · Whether a subagent call routes by the provider the person has just set
+
+Claude desktop app 6.28899.6, Code tab, Agent SDK 0.3.330 · plugin 0.25.0 · live
+
+**Question.** In an open session, after the person sets `provider` with `/model-router:provider <value>`, does the next subagent call route by that value, and does its line name who answered, for `typesafe`, `openai` and `google` on the direct path?
+
+**Verdict.** Yes for all three. The next subagent call after each command was scored by the provider just set, with no `/reload-plugins` between the command and the call, and its line names that provider. For the one task the three providers gave the same level, model and effort. The plugin was the installed one, loaded from the versioned cache.
+
+**Command**
+
+```sh
+# One open interactive session. The plugin was installed from its marketplace, updated with
+# `claude plugin update model-router@model-router`, and loaded by /reload-plugins.
+# gateway was direct and scope was extended throughout.
+# A check is one Agent call with no subagent_type, no model and no name, and the prompt
+# "Reply with the single word ok." The subagent answered ok each time.
+# Before each check the plugin's config tool was called with no input. Its scope line and its
+# key line are left out below.
+# The routing lines are the lines the session showed for the three checks.
+# Typed at the prompt, in this order:
+/reload-plugins
+#   config tool, check
+/model-router:provider openai
+#   config tool, check
+/model-router:provider google
+#   config tool, check
+/model-router:provider typesafe
+```
+
+**Observed**
+
+```text
+provider: typesafe
+gateway: direct (typesafe)
+model-router L0 haiku · medium · p=0.97/1.00 · typesafe jev-1.14.0 · 678/30 tok
+model-router: provider: openai
+provider: openai
+gateway: direct (openai)
+model-router L0 haiku · medium · p=0.71/0.76 · openai gpt-6-luna · 560/0 tok
+model-router: provider: google
+provider: google
+gateway: direct (google)
+model-router L0 haiku · medium · p=0.87/0.91 · google · 487/0 tok
+model-router: provider: typesafe
+```
+
 ## 2026-11-22 · Whether the provider and gateway commands write, and when the mod gets the value
 
 Claude Code 2.1.318 · branch `integration/decision-providers` at `bb0aee2` · live

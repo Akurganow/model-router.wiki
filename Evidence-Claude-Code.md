@@ -169,4 +169,3 @@ Read in the documentation on 2026-11-05.
 - No run has shown the effort of a resumed request: the stream carries no request's effort.
 - A run under `--model haiku` could not show whether a routed model stays on a resumed run: the plugin routed the same task to `haiku`.
 - No run has shown whether an `options` list may hold six values, or whether a `userConfig` string with no `options` list reaches the hooks module as stored.
-- No run has shown a plugin loaded from the versioned cache, or a signed-in turn.
