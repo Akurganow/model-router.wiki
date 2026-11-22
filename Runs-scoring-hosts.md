@@ -1,5 +1,95 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-22 · Whether the reworded tier texts keep the calibration bar on the 198 cases
+
+api.typesafe.ai · branch `fix/tier-levels-by-difficulty` at `31eb978` · hosts
+
+**Question.** With the texts of tiers 1 and 2 reworded and the factors unchanged, does `scripts/calibrate.ts` pass its 85% bar on the 198 cases of `calibration.jsonl`?
+
+**Verdict.** It passes in each of three runs, and tier passes with no margin: 169, 172 and 169 of the 198 cases agree, and the bar is 169. Work agrees in 173, 172 and 175 cases.
+
+**Command**
+
+```sh
+# Run three times from the root of a checkout at the commit. The key came on stdin.
+node scripts/calibrate.ts typesafe jev-1.14.0 --record <file>
+```
+
+**Observed**
+
+```text
+# Each run printed one line for each miss, then the three lines below. The miss lines are
+# left out. Tier misses as label>pick: run 1 had 10 of 0>1, 8 of 1>2 and 11 of 2>1; run 2
+# had 10, 8 and 8; run 3 had 11, 8 and 10. Each run ended with exit code 0.
+jev-1.14.0 answered as jev-1.14.0
+tier agreement 85% (169/198), bar 85%
+work agreement 87% (173/198), bar 85%
+
+jev-1.14.0 answered as jev-1.14.0
+tier agreement 87% (172/198), bar 85%
+work agreement 87% (172/198), bar 85%
+
+jev-1.14.0 answered as jev-1.14.0
+tier agreement 85% (169/198), bar 85%
+work agreement 88% (175/198), bar 85%
+```
+
+## 2026-11-22 · Whether a rewording of the tier texts sends fewer briefs across the border between the middle and the large model
+
+api.typesafe.ai · plugin 0.25.0 · hosts
+
+**Question.** With the factors as shipped, do reworded texts for tiers 1 and 2 send fewer large tasks to the middle model and fewer middle tasks to the large one than the shipped texts, on the calibration cases and on briefs written afterwards?
+
+**Verdict.** Yes on both sets. On the 172 calibration cases the reworded texts leave 9 large tasks at the middle model and 7 middle tasks at the large one, against 14 and 13. On 56 briefs written and labelled with no sight of either text they leave 10 and 1, against 20 and 4. The same texts with factors fitted for them sent 10 middle tasks up on those briefs, against 4, and were not taken.
+
+**Command**
+
+```sh
+# A one-off kit that is not in the repository. It ran from source under Node inside a
+# checkout of the release. For each brief it sent one request that held the brief once and
+# several tier and work questions, each with its own level texts, and it recorded the
+# probabilities of every level. Every brief was sent in three passes. A pick is fromMiddle
+# from src/core/parts/part.ts on the mean probabilities of the three passes.
+#
+# Run 1: 774 requests. 238 briefs with six questions, after a pilot of 60 requests that
+#   compared two questions in a request with six.
+# Run 2: 768 requests. 256 briefs with seven questions: the shipped tier and work texts,
+#   four candidate tier texts and one candidate work text. The briefs were the 172
+#   calibration cases, 26 new cases, 20 pairs of one brief with and without one sentence,
+#   and six trios of one task written at three levels.
+# Run 3: 180 requests. 60 fresh briefs with two tier questions. 30 briefs were SWE-bench
+#   Verified instances labelled by the dataset's difficulty field, and 30 were other work
+#   labelled by a decision that three blind annotators checked. 26 of those 30 count.
+#
+# All 1,722 requests returned HTTP 200, and every answer names jev-1.14.0.
+# In the rows below, p and P are the shipped texts, and c4 is the reworded texts of tiers 1
+# and 2 together. "c4" in the rows of run 3 uses factors fitted for c4, and "c4 at shipped
+# factors" uses the shipped ones. c1, c2 and c3 each change one sentence.
+```
+
+**Observed**
+
+```text
+# Run 2, shipped factors, counts of cases:
+| Set | Wording | Large to middle | Middle to large | Small to middle | Middle to small | Two-level |
+| all 172 | p | 14 | 13 | 9 | 0 | 0 |
+| all 172 | c1 | 9 | 11 | 9 | 0 | 0 |
+| all 172 | c2 | 10 | 9 | 10 | 0 | 0 |
+| all 172 | c3 | 18 | 8 | 9 | 0 | 0 |
+| all 172 | c4 | 9 | 7 | 10 | 0 | 0 |
+# Run 3:
+| Set | Labels | Reading | n | large to middle | middle to large | small to middle | other misses | two-level | cost 1:1 | 2:1 | 3:1 |
+| A | dataset | P | 30 | 11 | 4 | 0 | 0 | 0 | 15 | 26 | 37 |
+| A | dataset | c4 | 30 | 3 | 10 | 0 | 0 | 0 | 13 | 16 | 19 |
+| A | dataset | c4 at shipped factors | 30 | 8 | 1 | 0 | 0 | 0 | 9 | 17 | 25 |
+| B, counted | decided | P | 26 | 9 | 0 | 1 | 0 | 0 | 10 | 19 | 28 |
+| B, counted | decided | c4 | 26 | 1 | 0 | 0 | 0 | 0 | 1 | 2 | 3 |
+| B, counted | decided | c4 at shipped factors | 26 | 2 | 0 | 1 | 0 | 0 | 3 | 5 | 7 |
+| A and B counted | frozen | P | 56 | 20 | 4 | 1 | 0 | 0 | 25 | 45 | 65 |
+| A and B counted | frozen | c4 | 56 | 4 | 10 | 0 | 0 | 0 | 14 | 18 | 22 |
+| A and B counted | frozen | c4 at shipped factors | 56 | 10 | 1 | 1 | 0 | 0 | 12 | 22 | 32 |
+```
+
 ## 2026-11-21 · Whether the shipped code reads the answers of the OpenAI and Google models on all four paths
 
 api.openai.com, generativelanguage.googleapis.com and openrouter.ai/api/alpha · branch `integration/decision-providers` at `bb0aee2` · hosts
