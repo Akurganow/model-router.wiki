@@ -91,6 +91,10 @@ Read in the documentation on 2026-11-05.
   Documentation: [Troubleshoot a mod](https://code.claude.com/docs/en/plugins/mods/troubleshoot)
 - A marketplace mod loads at the next start of Claude Code or at `/reload-plugins` in an open session.
   Documentation: [Mods overview, Install or update a mod](https://code.claude.com/docs/en/plugins/mods/overview#install-or-update-a-mod)
+- When `$.config.set` writes an option of a mod in an open session, Claude Code reloads the mod's hooks module at once and runs its `session.start` hook again.
+  Seen: Claude Code 2.1.318 on 2026-11-22, an interactive session with `--plugin-dir` and `--debug-file <log>`. After each of four writes the log held `hooks module model-router@inline reloaded in <n>ms`, the line `options changed — reloaded (7 hooks: …)` and a settled `session.start`; a command typed after the reloads printed the written values.
+- A command typed at the prompt of an interactive session reaches `command.run` with the origin kind `composer`, and a command given as the prompt of `claude -p` reaches it with another origin.
+  Seen: Claude Code 2.1.318 on 2026-11-21 and 2026-11-22. A hook that writes only for the kind `composer` wrote for the typed command and printed the current value, writing nothing, for the same command under `claude -p`; the run does not show the kind print mode gives.
 - In print mode, a turn that ends in a sign-in error exits with status 1, and it has loaded the hooks module and run its `session.start` hook.
   Seen: Claude Code 2.1.318 on 2026-11-21, `claude -p --output-format stream-json --verbose --debug-file <log>`. Both turns exited 1 with a sign-in error, and each debug log held the module's load and its settled `session.start` hook; the run does not show the order of the hook against the sign-in check.
 - An installed plugin is cached by version, and an edit reaches the installed copy only after the version rises and the user installs again.

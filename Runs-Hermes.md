@@ -1,5 +1,128 @@
 Runs of model-router in Hermes Agent. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-22 · Whether a stored key survives the rename of its secret setting
+
+Hermes v0.23.3 · branch `feat/hermes-key-setting-name` at `fe4b629`, after `bb0aee2` · live
+
+**Question.** A user stored the TypeSafe key while the plugin's manifest named the secret `typesafe_api_key`. The plugin then updates to a manifest that names it `api_key`, with the same `env:` variable. Is the stored key still there, does the settings form's field list show it as set, and does the plugin still read it?
+
+**Verdict.** The stored key survives. Hermes keeps a secret in the home's `.env` under its variable and nowhere under the setting's name, so after the update the field `api_key` reads as set and the plugin's `get_secret("TYPESAFE_API_KEY")` returns the stored value.
+
+**Command**
+
+```sh
+# Every command ran with HERMES_HOME set to a new home, with standard input closed and with
+# TYPESAFE_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY and GOOGLE_API_KEY
+# unset in its environment. The version line came from a launch with no HERMES_HOME.
+# The first command under the new home built the dependency environment of that home.
+# <repo> is a clone of this repository, first at bb0aee2 and then at fe4b629.
+hermes plugins install "file://<repo>#plugins/model-router-hermes" --enable
+hermes plugins list
+# Python processes of that Hermes, with network sockets blocked, called its functions:
+#   plugin_settings_fields(...)                               the field list
+#   save_provider_env_credential("TYPESAFE_API_KEY", <dummy>) the store, as the settings form's route makes it
+# and loaded the plugin, then read the key through the plugin's own get_secret and found_keys.
+# Each such process loaded the home's .env first, except the one labelled no-dotenv.
+hermes plugins update model-router-hermes
+hermes plugins list
+# The lines below are shown without the two plugin tables and the install panel, and with the
+# paths of the clone, of the new home, of the dependency environment and of the Hermes home
+# replaced by placeholders.
+```
+
+**Observed**
+
+```text
+== version, from a launch with no HERMES_HOME
+Hermes Agent v0.23.3 (2026.9.24) · stable · local caafe5389ae5
+
+== a clone of the repository at the commit before the rename; the install takes the committed HEAD
+HEAD bb0aee2
+plugin.yaml lines that name typesafe_api_key: 1
+
+== install and enable the plugin; the first command under the new home builds its dependency environment (limit 1200 s)
+hermes: preparing dependencies for this data root (the checkout's updates belong to <the Hermes home>)...
+
+== before the rename: the secret fields, with nothing stored
+plugin key: model-router-hermes version: 0.24.3
+installed plugin.yaml, secret settings and their variables: {'typesafe_api_key': 'TYPESAFE_API_KEY', 'openai_api_key': 'OPENAI_API_KEY', 'google_api_key': 'GEMINI_API_KEY', 'openrouter_api_key': 'OPENROUTER_API_KEY'}
+field typesafe_api_key: type=secret env=TYPESAFE_API_KEY has_value=False
+field openai_api_key: type=secret env=OPENAI_API_KEY has_value=False
+field google_api_key: type=secret env=GEMINI_API_KEY has_value=False
+field openrouter_api_key: type=secret env=OPENROUTER_API_KEY has_value=False
+
+== before the rename: store the TypeSafe secret as the settings form does (a dummy)
+store typesafe_api_key under env TYPESAFE_API_KEY: ok=True config_updates=[]
+
+== before the rename: where it landed
+files in the home: ['.env', '.env.lock', '.hermes-update-in-progress.lock', 'SOUL.md', 'audio_cache', 'backups', 'cache', 'config.yaml', 'cron', 'hooks', 'image_cache', 'installs', 'logs', 'memories', 'pairing', 'plugins', 'sessions', 'skills']
+variable names in .env: ['TYPESAFE_API_KEY']
+.env TYPESAFE_API_KEY: present=True equals the dummy: True
+config.yaml holds the dummy: False
+config.yaml names typesafe_api_key: False
+key paths under plugins in config.yaml: ['plugins', 'plugins.disabled', 'plugins.enabled']
+auth.json: absent
+
+== before the rename: the secret fields, and the key as the loaded plugin reads it
+plugin key: model-router-hermes version: 0.24.3
+installed plugin.yaml, secret settings and their variables: {'typesafe_api_key': 'TYPESAFE_API_KEY', 'openai_api_key': 'OPENAI_API_KEY', 'google_api_key': 'GEMINI_API_KEY', 'openrouter_api_key': 'OPENROUTER_API_KEY'}
+field typesafe_api_key: type=secret env=TYPESAFE_API_KEY has_value=True
+field openai_api_key: type=secret env=OPENAI_API_KEY has_value=False
+field google_api_key: type=secret env=GEMINI_API_KEY has_value=False
+field openrouter_api_key: type=secret env=OPENROUTER_API_KEY has_value=False
+before: dotenv loaded by the probe: yes; process environment holds TYPESAFE_API_KEY=True
+before: plugin enabled=True error=None
+before: plugin modules loaded: ['__init__.py', 'budget.py', 'config_command.py', 'config_tool.py', 'constants.py', 'hermes_api.py', 'labels.py', 'node.py', 'params.py', 'provider.py', 'router.py', 'settings.py']
+before: the plugin's get_secret(TYPESAFE_API_KEY): present=True equals the dummy: True
+before: the plugin's variable for the holder typesafe: TYPESAFE_API_KEY
+before: the plugin's found_keys for the holder typesafe: holders found=['typesafe'] equals the dummy: True
+
+== move the clone to the commit after the rename and update the installed plugin
+HEAD fe4b629
+plugin.yaml lines that name typesafe_api_key: 0
+Updating model-router-hermes...
+✓ Plugin model-router-hermes updated.
+Re-installed from file://<repo>#plugins/model-router-hermes: bb0aee2b..fe4b6297
+hermes plugins update: exit status 0
+
+== after the rename: where the stored secret is
+files in the home: ['.env', '.env.lock', '.hermes-update-in-progress.lock', 'SOUL.md', 'audio_cache', 'backups', 'cache', 'config.yaml', 'cron', 'hooks', 'image_cache', 'installs', 'logs', 'memories', 'pairing', 'plugins', 'sessions', 'skills']
+variable names in .env: ['TYPESAFE_API_KEY']
+.env TYPESAFE_API_KEY: present=True equals the dummy: True
+config.yaml holds the dummy: False
+config.yaml names typesafe_api_key: False
+key paths under plugins in config.yaml: ['plugins', 'plugins.disabled', 'plugins.enabled']
+auth.json: absent
+
+== after the rename: the secret fields, and the key as the loaded plugin reads it
+plugin key: model-router-hermes version: 0.24.3
+installed plugin.yaml, secret settings and their variables: {'api_key': 'TYPESAFE_API_KEY', 'openai_api_key': 'OPENAI_API_KEY', 'google_api_key': 'GEMINI_API_KEY', 'openrouter_api_key': 'OPENROUTER_API_KEY'}
+field api_key: type=secret env=TYPESAFE_API_KEY has_value=True
+field openai_api_key: type=secret env=OPENAI_API_KEY has_value=False
+field google_api_key: type=secret env=GEMINI_API_KEY has_value=False
+field openrouter_api_key: type=secret env=OPENROUTER_API_KEY has_value=False
+after: dotenv loaded by the probe: yes; process environment holds TYPESAFE_API_KEY=True
+after: plugin enabled=True error=None
+after: plugin modules loaded: ['__init__.py', 'budget.py', 'config_command.py', 'config_tool.py', 'constants.py', 'hermes_api.py', 'labels.py', 'node.py', 'params.py', 'provider.py', 'router.py', 'settings.py']
+after: the plugin's get_secret(TYPESAFE_API_KEY): present=True equals the dummy: True
+after: the plugin's variable for the holder typesafe: TYPESAFE_API_KEY
+after: the plugin's found_keys for the holder typesafe: holders found=['typesafe'] equals the dummy: True
+after-no-dotenv: dotenv loaded by the probe: no; process environment holds TYPESAFE_API_KEY=False
+after-no-dotenv: plugin enabled=True error=None
+after-no-dotenv: plugin modules loaded: ['__init__.py', 'budget.py', 'config_command.py', 'config_tool.py', 'constants.py', 'hermes_api.py', 'labels.py', 'node.py', 'params.py', 'provider.py', 'router.py', 'settings.py']
+after-no-dotenv: the plugin's get_secret(TYPESAFE_API_KEY): present=False equals the dummy: False
+after-no-dotenv: the plugin's variable for the holder typesafe: TYPESAFE_API_KEY
+after-no-dotenv: the plugin's found_keys for the holder typesafe: holders found=[] equals the dummy: False
+
+== gateway
+no gateway started
+
+== the tool store of the install, top entries before and after (time, name)
+unchanged
+the new home and the run folder are deleted; exit status 0
+exit 0
+```
+
 ## 2026-11-21 · A plugin secret that names a variable Hermes owns
 
 Hermes v0.23.3 · a test plugin, no model-router build · live
