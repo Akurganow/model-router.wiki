@@ -24,6 +24,8 @@ Read in the documentation on 2026-11-05.
   Documentation: [Plugin manifest reference, Limit a field to fixed options](https://code.claude.com/docs/en/plugins/manifest-reference#limit-a-field-to-fixed-options)
 - Non-sensitive values are saved under `pluginConfigs` in `settings.json`, and `sensitive` values in the platform's secure credential store.
   Documentation: [Plugin manifest reference, Where values are stored](https://code.claude.com/docs/en/plugins/manifest-reference#where-values-are-stored)
+- A stored `pluginConfigs` value under a key that the manifest does not declare survives load and update.
+  Source: the published package `@anthropic-ai/claude-code`, bundled code of 2.1.318, read on 2026-11-25. The loader merges the manifest defaults with the stored values. It drops a stored key only for an option that declares `options` when the stored value lies outside the list. No writer prunes the stored values by the manifest.
 - `/config` shows a row for each option, except `sensitive` options and `multiple` lists.
   Documentation: [Plugin manifest reference, User configuration](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration)
 - `commands` takes an object map from a command name to `source` or `content`, each value sets exactly one of the two, `description` and `argumentHint` are optional, and the key becomes the command name after the plugin prefix.
@@ -87,6 +89,10 @@ Read in the documentation on 2026-11-05.
   Documentation: [Create a mod](https://code.claude.com/docs/en/plugins/mods/create), [Check what Claude Code reads from your mod](https://code.claude.com/docs/en/plugins/mods/create#check-what-claude-code-reads-from-your-mod)
 - `$.ui.ask` takes at most four options.
   Seen: Claude Code 2.1.318 on 2026-11-20, `claude plugin test plugins/model-router` with a dialog of five options. The call is refused with `$.ui.ask takes at most 4 options (got 5)`.
+- A free string option that a manifest declares again hands its stored string to the plugin.
+  Source: the published package `@anthropic-ai/claude-code`, bundled code of 2.1.318, read on 2026-11-25. For an option with no `options` list, the loader hands the stored string on as stored.
+- A `config.describe` hook returns `{ label, description, isHidden }` for each `/config` row, keyed `<plugin>.<field>`, and a hidden row still answers `$.config.set`.
+  Source: [`claude-code.d.ts` L2540–L2573](https://github.com/anthropics/claude-code/blob/4cc5e8b63a5cc6fcddd1bf7fed04ebd712d0c91a/mods/types/claude-code.d.ts#L2540-L2573), [L6181–L6190](https://github.com/anthropics/claude-code/blob/4cc5e8b63a5cc6fcddd1bf7fed04ebd712d0c91a/mods/types/claude-code.d.ts#L6181-L6190), [L2614–L2619](https://github.com/anthropics/claude-code/blob/4cc5e8b63a5cc6fcddd1bf7fed04ebd712d0c91a/mods/types/claude-code.d.ts#L2614-L2619). The first gives the row's `label`, `description` and `isHidden`, and says in lines 2559–2561 that a hidden row still answers `$.config.set`. The second is the hook's own text. The third gives the key form `<plugin>.<field>` for a plugin's `userConfig` field.
 - A failing hooks module is skipped and the session continues, so a broken mod can look like one that does nothing.
   Documentation: [Troubleshoot a mod](https://code.claude.com/docs/en/plugins/mods/troubleshoot)
 - A marketplace mod loads at the next start of Claude Code or at `/reload-plugins` in an open session.

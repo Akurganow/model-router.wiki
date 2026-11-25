@@ -162,6 +162,26 @@ Read at OpenClaw 2026.10.10, commit `d48be80a6379`; documentation read on 2026-1
   Source: the exit rule, [`plugins-cli.runtime.ts` L327–L358](https://github.com/openclaw/openclaw/blob/4ffdd2047d192dd65554de3c8c46c0e0197c6e2a/src/cli/plugins-cli.runtime.ts#L327-L358); the note it passes over, [`plugins-cli.runtime.ts` L47–L53](https://github.com/openclaw/openclaw/blob/4ffdd2047d192dd65554de3c8c46c0e0197c6e2a/src/cli/plugins-cli.runtime.ts#L47-L53)
   Seen: OpenClaw 2026.11.1 on 2026-11-21, `openclaw plugins doctor` with the trust note as the one diagnostic. It printed the note under `Diagnostics:` and exited 1.
 
+## OpenClaw setup entry and config migration
+
+Read at OpenClaw main, three commits after 2026.11.1, commit `d10d3d9a6427`, on 2026-11-25.
+
+- A plugin can ship a setup entry that OpenClaw loads in a pass of its own, and `openclaw.setupEntry` in `package.json` names it. Without that field OpenClaw takes a file named `setup-api` with one of the extensions `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` or `.cts`, at the plugin root or in its `dist/` folder.
+  Source: [`setup-registry.ts` L55–L66](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L55-L66), [L190–L194](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L190-L194)
+  Documentation: [`setup-and-auth.md` L228](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/docs/plugins/manifest/setup-and-auth.md#L228)
+- The pass builds an `api` in `setup-only` mode whose `runtime` is unavailable, and calls the module's `register(api)`. It skips a module whose `register` is missing or whose `id` differs from the manifest id. A default export that is a plain object `{ id, register(api) }` serves.
+  Source: [`setup-registry.ts` L541–L551](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L541-L551), [L593–L609](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L593-L609), [`module-export.ts` L16–L45](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/module-export.ts#L16-L45)
+- `api.registerConfigMigration(migrate)` records the function. The setup pass calls `migrate(cfg)` with the whole config and reads `{ config, changes }` from the result. A result of `null` or `undefined` reads as no change.
+  Source: [`setup-registry.ts` L576–L581](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L576-L581), [L712–L736](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L712-L736)
+  Documentation: [`infrastructure.md` L34](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/docs/plugins/sdk-overview/infrastructure.md#L34)
+- The pass reads the setup entry of each plugin that has an entry under `plugins.entries`.
+  Source: [`setup-registry.ts` L167–L188](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L167-L188), [L729](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L729). The source adds a plugin whose manifest `configContracts.compatibilityMigrationPaths` match the config, so the fact holds for entries under `plugins.entries` and is not limited to them.
+- `setup.requiresRuntime: false` in the manifest keeps OpenClaw from executing the setup entry, and an omitted field keeps the entry in use.
+  Source: [`setup-registry.ts` L507–L513](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/src/plugins/setup-registry.ts#L507-L513)
+  Documentation: [`setup-and-auth.md` L236](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/docs/plugins/manifest/setup-and-auth.md#L236), [L249](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/docs/plugins/manifest/setup-and-auth.md#L249)
+- `setup.configMigrations` lists the ids of the migrations that the setup entry owns.
+  Documentation: [`setup-and-auth.md` L248](https://github.com/openclaw/openclaw/blob/d10d3d9a64274201bab7b2a43b37181eb0ee15de/docs/plugins/manifest/setup-and-auth.md#L248)
+
 ## OpenClaw hook and spawn
 
 Read at OpenClaw 2026.10.10, commit `d48be80a6379`; documentation read on 2026-11-05.

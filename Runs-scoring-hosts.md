@@ -1,5 +1,35 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-25 · Whether OpenRouter answers a model name it does not serve with HTTP 400, on both routes
+
+openrouter.ai/api · main 809d3f9 · hosts
+
+**Question.** Does OpenRouter answer HTTP 400 to a model name it does not serve, on the decisions route and on the System One route, and which spelling of the Jev name does the System One route serve?
+
+**Verdict.** Both routes answer HTTP 400 and name the model that does not exist. The System One route serves `typesafe/jev-1.14` and answers with the dated model `typesafe/jev-1.14-20261014`. It does not serve `jev-1.14.0`.
+
+**Command**
+
+```sh
+# One request for each line under Observed. body.json held the plugin's own body for the
+# route and the model: the System One format for v1/systemone, the OpenRouter Decisions
+# format for alpha/decisions.
+curl -sS -o reply.json -w '%{http_code}' \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data @body.json https://openrouter.ai/api/<route>
+```
+
+**Observed**
+
+```text
+# curl printed the status. The fields after it were read from reply.json, which was not kept.
+/api/alpha/decisions  openai/no-such-model-xyz  400  error.code 400  error.message "Model openai/no-such-model-xyz does not exist"
+/api/v1/systemone     no-such-model-xyz         400  error.code 400  error.message "Model typesafe/no-such-model-xyz does not exist"
+/api/v1/systemone     jev-1.14.0                400  error.code 400  error.message "Model typesafe/jev-1.14.0 does not exist"
+/api/v1/systemone     typesafe/jev-1.14         200  model "typesafe/jev-1.14-20261014"
+```
+
 ## 2026-11-22 · Whether the reworded tier texts keep the calibration bar on the 198 cases
 
 api.typesafe.ai · branch `fix/tier-levels-by-difficulty` at `31eb978` · hosts
