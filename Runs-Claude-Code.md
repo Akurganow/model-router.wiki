@@ -1,5 +1,48 @@
 Runs of model-router in Claude Code. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-26 · Whether the text a `tool.describe` hook adds reaches the model in the `Agent` description
+
+Claude Code 2.1.332 · branch `claude/brief-text-9d30c8` at `25c5cb4` · live
+
+**Question.** With a `tool.describe` hook for `Agent` that adds a text after the description, does the main agent see the description end with that text, and what does a subagent see?
+
+**Verdict.** The main agent quotes the added text, word for word, as the last three sentences of the `Agent` description. A `general-purpose` subagent has an `Agent` tool too, and it finds the first sentence of the text in that tool's description.
+
+**Command**
+
+```sh
+# Run from an empty folder, with the plugin folder of a checkout at the commit.
+# --setting-sources project left the user's settings and installed plugins out of the run.
+claude -p "<prompt>" --plugin-dir <checkout>/plugins/model-router --setting-sources project \
+  --strict-mcp-config --model haiku --max-turns 4 --output-format stream-json --verbose \
+  --debug-file <log> < /dev/null
+
+# The prompt:
+# Do exactly two things and nothing else.
+# 1. Quote word for word the last three sentences of the description of your Agent tool, inside <main> tags.
+# 2. Call the Agent tool once with subagent_type general-purpose and this prompt, unchanged: "Answer
+#    from what you can see and use no tools. First list the names of all tools you have. Then, apart
+#    from this message, quote word for word every sentence you can see that contains the word
+#    model-router, or write NONE." Then print the subagent's reply unchanged inside <child> tags.
+```
+
+**Observed**
+
+```text
+# The debug log, with its time stamp cut:
+[DEBUG] hooks module model-router@inline loaded (worker, environment 1, tier user); events: agent.offer,tool.call,tool.describe,agent.spawn,turn.step,turn.complete,session.start,command.run
+
+# The main agent, on claude-haiku-5-5:
+<main>When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.</main>
+
+# The subagent's reply, cut after its first item. The other items were the plugin's skills.
+**Tools I have:** Agent, Artifact, Bash, Edit, ListAgents, Read, ReportFindings, Skill, ToolSearch, Write.
+**Sentences containing "model-router":**
+1. From the Agent tool description: "When model-router routes a subagent, it picks the model from this brief."
+
+# The result event: "num_turns":2, "is_error":false, one subagent spawned.
+```
+
 ## 2026-11-22 · Whether a subagent call routes by the provider the person has just set
 
 Claude desktop app 6.28899.6, Code tab, Agent SDK 0.3.330 · plugin 0.25.0 · live

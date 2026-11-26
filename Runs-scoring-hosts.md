@@ -1,5 +1,117 @@
 Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-26 · Whether a text on how to write a brief changes the picks on 48 invented situations
+
+api.typesafe.ai · branch `claude/brief-text-9d30c8` at `e681304` · hosts
+
+**Question.** When the agent that writes a subagent brief also reads a short text on how to write it, does the scoring model pick the labelled tier more often, and which of three wordings does best?
+
+**Verdict.** Wordings A and B do not raise agreement: tier agrees in 37 and 36 of 48 situations, against 38 to 40 with no text. Wording C picks the small model for 11 and 10 of the 14 lookup jobs, against 5 to 7 with no text, and leaves the open jobs as they were: 17 of 18 picked large in each of its two sets. Tier agrees with the labels in 42 of 48 situations in both sets of wording C.
+
+**Command**
+
+```sh
+# Run seven times from the root of a checkout at the commit: once for each cases file,
+# and twice for baseline.cases.jsonl. The key came on stdin. With no model named the
+# script asks for jev-latest.
+node scripts/calibrate.ts typesafe --cases <set>.cases.jsonl --record <set>.record.jsonl
+```
+
+**Observed**
+
+```text
+# Each run printed one line for each miss, then the three lines below. The miss lines are
+# left out; the counts under "correct / under / over" come from them. The 85% bar is the
+# script's own bar for calibration.jsonl and was not a bar of this measurement.
+baseline                    jev-latest answered as jev-1.14.0
+                            tier agreement 83% (40/48), bar 85%
+                            work agreement 56% (27/48), bar 85%
+baseline, scored again      jev-latest answered as jev-1.14.0
+                            tier agreement 81% (39/48), bar 85%
+                            work agreement 56% (27/48), bar 85%
+baseline, other writers     jev-latest answered as jev-1.14.0
+                            tier agreement 79% (38/48), bar 85%
+                            work agreement 58% (28/48), bar 85%
+wording A                   jev-latest answered as jev-1.14.0
+                            tier agreement 77% (37/48), bar 85%
+                            work agreement 60% (29/48), bar 85%
+wording B                   jev-latest answered as jev-1.14.0
+                            tier agreement 75% (36/48), bar 85%
+                            work agreement 58% (28/48), bar 85%
+wording C                   jev-latest answered as jev-1.14.0
+                            tier agreement 88% (42/48), bar 85%
+                            work agreement 65% (31/48), bar 85%
+wording C, other writers    jev-latest answered as jev-1.14.0
+                            tier agreement 88% (42/48), bar 85%
+                            work agreement 65% (31/48), bar 85%
+```
+
+Picks against the labels. "Under" is a pick below the label, "over" a pick above it.
+
+| Set | Tier: correct / under / over | Work: correct / under / over | Lookup jobs picked small, of 14 | Open jobs picked large, of 18 |
+| --- | --- | --- | --- | --- |
+| baseline | 40 / 1 / 7 | 27 / 1 / 20 | 7 | 17 |
+| baseline, scored again | 39 / 1 / 8 | 27 / 1 / 20 | 6 | 17 |
+| baseline, other writers | 38 / 1 / 9 | 28 / 1 / 19 | 5 | 17 |
+| wording A | 37 / 1 / 10 | 29 / 0 / 19 | 5 | 17 |
+| wording B | 36 / 2 / 10 | 28 / 1 / 19 | 4 | 16 |
+| wording C | 42 / 2 / 4 | 31 / 0 / 17 | 11 | 17 |
+| wording C, other writers | 42 / 2 / 4 | 31 / 0 / 17 | 10 | 17 |
+
+**How the sets were made**
+
+- The situations are invented. Each is a prose excerpt of a coding session that ends with the job the main agent hands to a subagent next. 48 seeds were written by hand, two subagents turned them into prose, and all 48 were read before use.
+- The labels were set before any brief was written: 14 lookup, 16 bounded and 18 open jobs for tier. A second labeller, who did not see the first labels, differed on the tier of 4 situations (`s18`, `s23`, `s25`, `s36`) and on the work of 10. `labels.jsonl` marks them in `contested`.
+- The briefs were written by subagents of type `Plan` in Claude Code, all on `claude-sonnet-5-5`. Each set had two writers with 24 situations each, and a writer saw one set only. A writer got the 24 excerpts, the description of a delegation tool with a `description` and a `prompt` argument, and the baseline guidance below. The writers of a wording got that wording after the baseline guidance.
+- The writers were subagents of a coding session and read whatever instructions such a session gives its subagents, the same in every set.
+- "Scored again" sent the briefs of the baseline a second time. "Other writers" is a second pair of writers with the same guidance.
+- Wording C was written after the first five runs, from their result. The condition for its second set was fixed before that set was scored: at least 9 of the 14 lookup jobs picked small and at most 1 of the 18 open jobs picked below large. The set gave 10 and 1.
+
+**The texts**
+
+Baseline guidance, in every set:
+
+```text
+Give the subagent a self-contained brief. State the goal and what you have already ruled out. Point at the files and the background it needs. Keep the scope explicit and narrow, and say what result or verification you expect back.
+```
+
+Wording A:
+
+```text
+When model-router routes a subagent, it picks the model from this brief. State what is already decided and what you leave open for the subagent. Name the files and the check that proves the work done. Give the size: steps, files and edge cases.
+```
+
+Wording B:
+
+```text
+When model-router routes a subagent, it picks the model from this brief. When you know the files and how to check the result, name them. When you do not, say that finding them is part of the job. Say how large the job is.
+```
+
+Wording C:
+
+```text
+When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.
+```
+
+**What differs between the sets**
+
+- Scoring the same briefs again moved one tier pick. A second pair of writers on the same guidance moved two.
+- In every set without wording C, seven lookup jobs were picked middle: `s01`, `s04`, `s05`, `s08`, `s12`, `s20`, `s25`.
+- Picks below the label with wording C: `s23`, a bounded job with a contested label, picked small in both sets; `s43`, an open job, picked middle in the first set, as in every set without wording C; `s36`, an open job with a contested label, picked middle in the second set.
+- The writers of wording C wrote that nothing is left to decide in 16 and 18 of their 48 briefs. The second set did so for three bounded jobs with uncontested labels (`s14`, `s17`, `s30`), and the scoring model still picked middle for all three.
+
+**Limits**
+
+- One scoring model. The OpenAI, Google and Perplexity scoring models were not measured.
+- One brief for each situation in each set.
+- Invented situations, and labels by two readers.
+- The `solutionSpace` field that the omp plugin sends to the scoring model was not measured.
+
+**Files**
+
+- [situations.jsonl](brief-text-2026-11-26/situations.jsonl) and [labels.jsonl](brief-text-2026-11-26/labels.jsonl)
+- The briefs as cases files: [baseline](brief-text-2026-11-26/baseline.cases.jsonl), [baseline, other writers](brief-text-2026-11-26/baseline-other-writers.cases.jsonl), [wording A](brief-text-2026-11-26/wording-a.cases.jsonl), [wording B](brief-text-2026-11-26/wording-b.cases.jsonl), [wording C](brief-text-2026-11-26/wording-c.cases.jsonl), [wording C, other writers](brief-text-2026-11-26/wording-c-other-writers.cases.jsonl)
+
 ## 2026-11-25 · Whether OpenRouter answers a model name it does not serve with HTTP 400, on both routes
 
 openrouter.ai/api · main 809d3f9 · hosts

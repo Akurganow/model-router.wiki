@@ -1,5 +1,87 @@
 Runs of model-router in OpenClaw. Newest first. [Home](Home) holds the entry template.
 
+## 2026-11-26 · Whether the text of a `before_prompt_build` hook reaches a main session and not a spawned child, with the conversation grant and without it
+
+OpenClaw 2026.11.1 · branch `claude/brief-text-9d30c8` at `25c5cb4` · live
+
+**Question.** With `hooks.allowConversationAccess` set to `true`, does a main session get the plugin's text once in its system prompt and a spawned child none? With the grant unset, is there no text and no warning about the hook, although the package holds a rule file for omp?
+
+**Verdict.** With the grant, each request of the main session carries the text once, in a block of the system prompt that OpenClaw heads "OpenClaw plugin-injected system context", and the request of the spawned child carries none. With the grant unset, no request carries the text, and neither the Gateway's console nor its file log names the hook or the grant. OpenClaw does not put the text of `rules/model-router-briefs.md` into a prompt.
+
+**Command**
+
+```sh
+# The plugin came from the packed npm package: npm pack in packages/model-router, unpacked to <package>.
+# The model was a stub on the loopback interface. It recorded each request and answered "ok".
+# Every command ran with OPENCLAW_HOME, OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH set to a fresh
+# home, with standard input closed, and with OPENCLAW_DISABLE_BONJOUR, OPENCLAW_NO_RESPAWN,
+# OPENCLAW_SKIP_CHANNELS, OPENCLAW_SKIP_CRON and OPENCLAW_NO_AUTO_UPDATE set to 1.
+openclaw config set logging.file <home>/state/gateway.log
+openclaw config set gateway.mode local
+openclaw config set gateway.bind loopback
+openclaw config set gateway.port <port> --strict-json
+openclaw config set gateway.auth.mode token
+openclaw config set gateway.tools.allow '["sessions_spawn"]' --strict-json
+openclaw config set models.providers.stub '{"baseUrl":"http://127.0.0.1:<stub port>/v1","apiKey":"stub","api":"openai-completions","models":[{"id":"stub","name":"stub","reasoning":false,"input":["text"],"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"contextWindow":128000,"maxTokens":8192}]}' --strict-json
+openclaw config set agents.defaults.model.primary stub/stub
+openclaw config set plugins.load.paths '["<package>"]' --strict-json
+openclaw config set plugins.entries.model-router-openclaw.config.small_model stub/stub
+# The same value for middle_model and large_model.
+openclaw plugins enable model-router-openclaw --accept-capabilities
+
+# First half, with the grant. The Gateway token came from OPENCLAW_GATEWAY_TOKEN.
+openclaw config set plugins.entries.model-router-openclaw.hooks.allowConversationAccess true --strict-json
+openclaw gateway run --port <port> --bind loopback --auth token
+openclaw agent --agent main -m "MAIN-PROBE reply with ok" --json --timeout 60
+curl -sS -X POST http://127.0.0.1:<port>/tools/invoke \
+  -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' \
+  --data '{"tool":"sessions_spawn","args":{"task":"CHILD-PROBE reply with ok"}}'
+# Then SIGTERM to the Gateway this run started.
+
+# Second half, without the grant.
+openclaw config unset plugins.entries.model-router-openclaw.hooks.allowConversationAccess
+openclaw gateway run --port <port> --bind loopback --auth token
+openclaw agent --agent main --session-key agent:main:nogrant -m "MAIN-PROBE reply with ok" --json --timeout 60
+# The same curl request, then SIGTERM to the Gateway.
+```
+
+**Observed**
+
+```text
+# openclaw config set and unset, for the grant:
+Updated plugins.entries.model-router-openclaw.hooks.allowConversationAccess. Change will apply without restarting the gateway.
+Removed plugins.entries.model-router-openclaw.hooks.allowConversationAccess. Change will apply without restarting the gateway.
+
+# The answer of /tools/invoke, in part, first half:
+"status": "accepted"
+"childSessionKey": "agent:main:subagent:3442a8db-1b6e-47fa-896c-bd67fca8769d"
+
+# The requests the stub recorded, read by a script: the roles of the messages, and how often the
+# system message holds the plugin's text. The third request of each half is the main session's
+# turn on the child's completion event.
+with the grant     1  main   roles system,user,user                                 text in system: 1
+with the grant     2  child  roles system,user,user                                 text in system: 0
+with the grant     3  main   roles system,user,user,assistant,user,user             text in system: 1
+without the grant  1  main   roles system,user,user                                 text in system: 0
+without the grant  2  child  roles system,user,user                                 text in system: 0
+without the grant  3  main   roles system,user,user,assistant,user,assistant,user,user  text in system: 0
+
+# The system message of a main session with the grant, around the text:
+---
+
+OpenClaw plugin-injected system context. This block is not workspace file content.
+
+When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.
+
+---
+
+# The Gateway's console, the lines that name the plugin, the same in both halves but for the numbers:
+[gateway] [plugins] OpenClaw can't verify where this plugin came from. Review it with 'openclaw plugins inspect model-router-openclaw'. [...]
+[plugins] model-router L0 stub/stub · medium · p=0.93/0.98 · typesafe jev-1.14.0 · 700/30 tok
+
+# No line of the console or of the file log holds before_prompt_build or allowConversationAccess, in either half.
+```
+
 ## 2026-11-21 · A manifest with a gateway setting and two key settings, and a new command
 
 OpenClaw 2026.11.1 · branch `main` at `a3a199f` · live

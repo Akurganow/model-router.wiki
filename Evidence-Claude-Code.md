@@ -118,6 +118,12 @@ Read in the documentation on 2026-11-05.
   Seen: Claude Code 2.1.318 on 2026-11-21, `claude -p --output-format stream-json --verbose --debug-file <log>`. Both turns exited 1 with a sign-in error, and each debug log held the module's load and its settled `session.start` hook; the run does not show the order of the hook against the sign-in check.
 - An installed plugin is cached by version, and an edit reaches the installed copy only after the version rises and the user installs again.
   Documentation: [Create a mod, Share your mod](https://code.claude.com/docs/en/plugins/mods/create#share-your-mod)
+- A `tool.describe` hook with a `{ tool: "<name>" }` matcher gets the tool, its description, an optional deferral flag and the provider, and answers a description and an optional deferral flag; the engine refuses a hook that passes on a changed `tool` or `provider`; and it caches the answer by tool name until `$.ui.invalidate`.
+  Read on 2026-11-26.
+  Source: Claude Code 2.1.296, the type declarations that Claude Code writes into a plugin's `.claude-plugin/types/claude-code/index.d.ts`: `ToolDescribeInput` lines 12917–12944, `ToolDescribeResult` lines 12954–12957, the matcher example lines 4228–4230 and the cache rule lines 4223–4225. Closed source, so no link.
+  Source: Claude Code 2.1.308, the strings of the `claude` binary in the npm package `@anthropic-ai/claude-code-darwin-arm64@2.1.308`; the argument check of the `tool.describe` event refuses a changed tool, because the engine caches the description by it, and a changed provider. The 2.1.308 wrapper package `@anthropic-ai/claude-code` holds no declarations. Closed source, so no link.
+- The model sees the answer of a `tool.describe` hook as the tool's description, in the main session and in a subagent that has the tool.
+  Seen: Claude Code 2.1.332 on 2026-11-26, `claude -p --plugin-dir <plugin> --setting-sources project --model haiku --max-turns 4`. The main agent quoted the added text word for word as the last three sentences of the `Agent` description, and a `general-purpose` subagent named the `Agent` tool among its tools and quoted the first sentence of the text from that tool's description.
 
 ## Subagent events
 

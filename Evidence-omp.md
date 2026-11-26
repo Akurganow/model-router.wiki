@@ -45,6 +45,9 @@ Read at commit `96e4d8e`, the head of `main` on 2026-11-05.
   Seen: omp 18.20.0 on 2026-11-21, `omp plugin upgrade` from a manifest that lists `auto` to one that does not, then `omp plugin config validate`. The lockfile and the read after the upgrade still held `auto`, and validate printed `Must be one of: typesafe, openai, google` and exited 1.
 - Extension-package discovery also reads a package's sibling folders `skills/`, `hooks/pre|post/`, `tools/`, `commands/`, `rules/`, `prompts/` and `.mcp.json`.
   Source: [`omp-plugins.ts` L1–L18](https://github.com/can1357/oh-my-pi/blob/96e4d8eb5ba1212d2d6018f242de266284cffab9/packages/coding-agent/src/discovery/omp-plugins.ts#L1-L18)
+- A rule file with `alwaysApply: true` needs no `description`, its text goes into the system prompt, and `agents: main` limits the rule to the top-level session.
+  Read at omp 18.12.6 (commit `45c35e4`) on 2026-11-26.
+  Source: [`rule-buckets.ts` L75–L81](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/capability/rule-buckets.ts#L75-L81), [`system-prompt.md` L51–L57](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/prompts/system/system-prompt.md#L51-L57), [`rule.ts` L216–L228](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/capability/rule.ts#L216-L228)
 - Extension modules load at session start, and after an install `/reload-plugins` refreshes agents, skills and commands, and a restart loads new extension modules.
   Documentation: [`marketplace.md` L80](https://github.com/can1357/oh-my-pi/blob/96e4d8eb5ba1212d2d6018f242de266284cffab9/docs/marketplace.md#L80), [`extension-loading.md` L167–L176](https://github.com/can1357/oh-my-pi/blob/96e4d8eb5ba1212d2d6018f242de266284cffab9/docs/extension-loading.md#L167-L176)
 
@@ -130,6 +133,10 @@ Read at omp 18.16.0 (commit `650f3a1`), unless an item names another release.
   Source: [`task/index.ts` L346](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/task/index.ts#L346), [L923](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/task/index.ts#L923), [`structured-subagent.ts` L434](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/task/structured-subagent.ts#L434)
 - From omp 18.18.4 the `task` tool advertises the item `model` only when `task.perCallModel` is `on` or the bundled seance is spawnable.
   Documentation: [`CHANGELOG.md` L143 at 18.18.9](https://github.com/can1357/oh-my-pi/blob/50da2d357039404a81d7c64622740ce13e4c54b4/packages/coding-agent/CHANGELOG.md#L143), the 18.18.4 entry
+- The item schema of the `task` tool declares `solutionSpace` as a string, and the tool description asks the agent to say there how open-ended the child's problem is.
+  Read at omp 18.12.6 (commit `45c35e4`) and omp 19.0.0 (commit `57771ae`) on 2026-11-26.
+  Source at 18.12.6: [`task.md` L19](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/prompts/tools/task.md#L19-L19), [`types.ts` L158–L169](https://github.com/can1357/oh-my-pi/blob/45c35e40c46166dc726ccc52f5d27f40f2449f99/packages/coding-agent/src/task/types.ts#L158-L169); the schema line has no `?`
+  Source at 19.0.0: [`task.md` L49–L52](https://github.com/can1357/oh-my-pi/blob/57771ae562b9345e0579bceb2d68d585e3e6927e/packages/coding-agent/src/prompts/tools/task.md#L49-L52), [`types.ts` L176–L187](https://github.com/can1357/oh-my-pi/blob/57771ae562b9345e0579bceb2d68d585e3e6927e/packages/coding-agent/src/task/types.ts#L176-L187)
 
 ## omp tool_call cost and timeout
 
