@@ -182,6 +182,13 @@ Read in the documentation on 2026-11-19.
   Documentation: [Extend Claude with skills](https://code.claude.com/docs/en/skills)
 - `CLAUDE_CONFIG_DIR` replaces the configuration folder `~/.claude`, which holds the settings, the session history and the plugins.
   Documentation: [Environment variables](https://code.claude.com/docs/en/env-vars)
+- A model turn under `CLAUDE_CONFIG_DIR` set to a copy of the configuration folder ends in a sign-in error.
+  Seen: Claude Code 2.1.318 on 2026-11-21 and Claude Code 2.1.332 on 2026-11-26, `CLAUDE_CONFIG_DIR=<copy> claude -p "<prompt>" --model haiku --output-format stream-json --verbose --debug-file <log>`. Each turn ended in a sign-in error; on 2.1.332 it read `Not logged in · Please run /login`.
+- `--setting-sources` loads only the sources it names, `project` leaves the user settings out, and a model turn under the real configuration folder with that flag is signed in.
+  Documentation: [CLI reference, CLI flags](https://code.claude.com/docs/en/cli-reference), read on 2026-11-26
+  Seen: Claude Code 2.1.332 on 2026-11-26, `claude -p "<prompt>" --plugin-dir <plugin> --setting-sources project --strict-mcp-config --model haiku --max-turns 4 --output-format stream-json --verbose --debug-file <log>`, started from an empty folder with no `CLAUDE_CONFIG_DIR`. The turn was signed in, called a subagent and ended with `"is_error":false`.
+- `--strict-mcp-config` skips the MCP servers of `.mcp.json`, `~/.claude.json` and plugins, and loads those of `--mcp-config`.
+  Documentation: [CLI reference, CLI flags](https://code.claude.com/docs/en/cli-reference), read on 2026-11-26
 - `--debug-file <path>` writes the debug log to that path and turns debug mode on, and without it the debug log is `~/.claude/debug/<session-id>.txt`.
   Documentation: [CLI reference, CLI flags](https://code.claude.com/docs/en/cli-reference), [Environment variables](https://code.claude.com/docs/en/env-vars)
 

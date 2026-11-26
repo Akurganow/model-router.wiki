@@ -12,7 +12,7 @@ Claude Code 2.1.332 · branch `claude/brief-text-9d30c8` at `25c5cb4` · live
 
 ```sh
 # Run from an empty folder, with the plugin folder of a checkout at the commit.
-# --setting-sources project left the user's settings and installed plugins out of the run.
+# --setting-sources project left the user's settings out of the run.
 claude -p "<prompt>" --plugin-dir <checkout>/plugins/model-router --setting-sources project \
   --strict-mcp-config --model haiku --max-turns 4 --output-format stream-json --verbose \
   --debug-file <log> < /dev/null
