@@ -24,6 +24,8 @@ Read in the documentation on 2026-11-05.
   Documentation: [Plugin manifest reference, Limit a field to fixed options](https://code.claude.com/docs/en/plugins/manifest-reference#limit-a-field-to-fixed-options)
 - Non-sensitive values are saved under `pluginConfigs` in `settings.json`, and `sensitive` values in the platform's secure credential store.
   Documentation: [Plugin manifest reference, Where values are stored](https://code.claude.com/docs/en/plugins/manifest-reference#where-values-are-stored)
+- Stored plugin options are read from the user settings, a `--settings` file and the managed settings, not from the project settings, and an option found in none takes its manifest default.
+  Seen: Claude Code 2.1.318 on 2026-11-22, an interactive session with `--debug-file <log>` and no stored option. At the start of the session the debug log held `no pluginConfigs["model-router" or "model-router@inline"].options in user, --settings or managed settings (project settings are not read); every option is its default`.
 - A stored `pluginConfigs` value under a key that the manifest does not declare survives load and update.
   Source: the published package `@anthropic-ai/claude-code`, bundled code of 2.1.318, read on 2026-11-25. The loader merges the manifest defaults with the stored values. It drops a stored key only for an option that declares `options` when the stored value lies outside the list. No writer prunes the stored values by the manifest.
 - A stored `pluginConfigs` value under a key that the manifest does not declare reaches the `options` argument of `register`, when the manifest declares at least one option.
