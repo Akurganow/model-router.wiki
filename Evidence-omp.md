@@ -1,4 +1,4 @@
-Evidence for the facts about Oh My Pi that the repository states in [docs/clients.md](https://github.com/Akurganow/model-router/blob/main/docs/clients.md). A heading here matches a heading there.
+Evidence for the facts about Oh My Pi that the repository states in [docs/harnesses.md](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md). A heading here matches a heading there.
 
 Documentation is the Markdown under `docs/` in `can1357/oh-my-pi`, and source is the TypeScript under `packages/`.
 A link is a permalink at the commit its section names.

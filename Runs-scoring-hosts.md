@@ -1,4 +1,4 @@
-Requests sent straight to the scoring hosts, in no client. Newest first. [Home](Home) holds the entry template.
+Requests sent straight to the scoring hosts, in no harness. Newest first. [Home](Home) holds the entry template.
 
 ## 2026-11-26 · Whether a text on how to write a brief changes the picks on 48 invented situations
 

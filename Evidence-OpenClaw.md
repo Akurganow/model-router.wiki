@@ -1,4 +1,4 @@
-Evidence for the facts about OpenClaw that the repository states in [docs/clients.md](https://github.com/Akurganow/model-router/blob/main/docs/clients.md). A heading here matches a heading there.
+Evidence for the facts about OpenClaw that the repository states in [docs/harnesses.md](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md). A heading here matches a heading there.
 
 ## OpenClaw
 
