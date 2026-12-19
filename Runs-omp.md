@@ -1,5 +1,35 @@
 Runs of model-router in Oh My Pi. Newest first. [Home](Home) holds the entry template.
 
+## 2026-12-19 · The first task routes after the code took the glossary's names
+
+omp 19.8.2 · branch `main` at `89e7f52` · evals
+
+**Question.** After the code took the glossary's names for providers, harnesses and the brief text, and after the build tools were updated, does the first `task` item of a headless omp session still get routed by a real scoring call?
+
+**Verdict.** The task is routed: the scoring call returns a decision, and the routing line names the level, the model role, the effort, both probabilities, the provider, the Jev model and the token counts. The run warns that Jev answers as a newer model than the one the factors were fitted on.
+
+**Command**
+
+```sh
+gh workflow run evals.yml --ref main -f harnesses="claude omp"
+# The omp job installs the latest omp pin, builds the bundles, installs the plugin from the
+# checkout and runs:
+node scripts/evals.ts run --harness omp --out "$RUNNER_TEMP/results"
+```
+
+**Observed**
+
+```text
+case: omp-first-spawn-routed
+model: openrouter/z-ai/glm-5.3-flash
+spawns: 1
+routed: true
+line: task 1: L0 @smol · medium · p=0.98/1.00 · typesafe jev-1.16.0 · 998/64 tok
+reply: The subagent reports that the `name` field in `package.json` is **`eval-subject`**.
+warning: Jev answered as jev-1.16.0, and the factors were fitted on jev-1.14.0.
+passed: true
+```
+
 ## 2026-11-21 · What an omp extension sees of stored plugin settings across an upgrade
 
 omp 18.20.0 · a test plugin, no model-router build · live

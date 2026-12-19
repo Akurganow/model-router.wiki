@@ -1,5 +1,34 @@
 Runs of model-router in Claude Code. Newest first. [Home](Home) holds the entry template.
 
+## 2026-12-19 · The first spawn routes after the code took the glossary's names
+
+Claude Code 2.1.337 · branch `main` at `89e7f52` · evals
+
+**Question.** After the code took the glossary's names for providers, harnesses and the brief text, and after the build tools were updated, does the first subagent spawn of a headless Claude Code session still get routed by a real scoring call?
+
+**Verdict.** The spawn is routed: the scoring call returns a decision, and the line names the level, the model, the effort, both probabilities, the provider, the Jev model and the token counts. The run warns that Jev answers as a newer model than the one the factors were fitted on.
+
+**Command**
+
+```sh
+gh workflow run evals.yml --ref main -f harnesses="claude omp"
+# The claude job builds the bundles, installs the plugin from the checkout and runs:
+node scripts/evals.ts run --harness claude --out "$RUNNER_TEMP/results"
+```
+
+**Observed**
+
+```text
+case: claude-first-spawn-routed
+model: haiku
+spawns: 1
+routed: true
+line: L0 haiku · medium · p=0.99/0.98 · typesafe jev-1.16.0 · 901/64 tok
+reply: eval-subject
+warning: Jev answered as jev-1.16.0, and the factors were fitted on jev-1.14.0.
+passed: true
+```
+
 ## 2026-11-26 · Whether the text a `tool.describe` hook adds reaches the model in the `Agent` description
 
 Claude Code 2.1.332 · branch `claude/brief-text-9d30c8` at `25c5cb4` · live
