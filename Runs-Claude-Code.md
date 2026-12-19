@@ -1,5 +1,34 @@
 Runs of model-router in Claude Code. Newest first. [Home](Home) holds the entry template.
 
+## 2026-12-19 · The first spawn routes after the refit of the downward work factor
+
+Claude Code 2.1.337 · branch `main` at `c4cc6a1` · evals
+
+**Question.** With the downward work factor refitted on `jev-1.16.0`, does the first subagent spawn of a headless Claude Code session still get routed, and is the warning about the fitted Jev model gone?
+
+**Verdict.** The spawn is routed, and the run gives no warning: the factors are now fitted on the model Jev answers as.
+
+**Command**
+
+```sh
+gh workflow run evals.yml --ref main -f harnesses="claude omp"
+# The claude job builds the bundles, installs the plugin from the checkout and runs:
+node scripts/evals.ts run --harness claude --out "$RUNNER_TEMP/results"
+```
+
+**Observed**
+
+```text
+case: claude-first-spawn-routed
+model: haiku
+spawns: 1
+routed: true
+line: L0 haiku · medium · p=0.98/0.99 · typesafe jev-1.16.0 · 886/64 tok
+reply: eval-subject
+warnings: none
+passed: true
+```
+
 ## 2026-12-19 · The first spawn routes after the code took the glossary's names
 
 Claude Code 2.1.337 · branch `main` at `89e7f52` · evals
